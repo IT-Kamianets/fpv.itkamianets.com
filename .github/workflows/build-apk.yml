@@ -31,9 +31,10 @@ jobs:
           cd android
           chmod +x gradlew
           ./gradlew assembleDebug
+          cp app/build/outputs/apk/debug/app-debug.apk app/build/outputs/apk/debug/fpv.apk
 
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
-          name: FPV-Drone-Academy-UA-APK
-          path: android/app/build/outputs/apk/debug/app-debug.apk
+          name: fpv.apk
+          path: android/app/build/outputs/apk/debug/fpv.apk
