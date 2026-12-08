@@ -1,0 +1,82 @@
+[
+  {
+    "id": "fpv-basics",
+    "title": "01. Основи FPV",
+    "level": "A1",
+    "description": "Початок для людини без досвіду: що таке FPV, які є апарати, з чого складається система та як безпечно вчитися.",
+    "file": "courses/fpv-basics.json",
+    "lessonCount": 5
+  },
+  {
+    "id": "components",
+    "title": "02. Каталог компонентів",
+    "level": "A1–A2",
+    "description": "Великий словник компонентів: призначення, різновиди та читання описів без монтажних інструкцій.",
+    "file": "courses/components.json",
+    "lessonCount": 6
+  },
+  {
+    "id": "physics-electronics",
+    "title": "03. Фізика й електроніка з нуля",
+    "level": "A2",
+    "description": "Зрозумілі закони фізики, одиниці вимірювання, приклади на побутових і віртуальних об’єктах.",
+    "file": "courses/physics-electronics.json",
+    "lessonCount": 5
+  },
+  {
+    "id": "radio-controllers",
+    "title": "04. Пульти керування та радіосистеми",
+    "level": "A2",
+    "description": "Типи апаратури, органи інтерфейсу, термінологія радіозв’язку та читання документації.",
+    "file": "courses/radio-controllers.json",
+    "lessonCount": 6
+  },
+  {
+    "id": "video-systems",
+    "title": "05. Відеосистеми та FPV-окуляри",
+    "level": "A2",
+    "description": "Камери, дисплеї, загальна роль відеопередавачів і приймачів, цифрове зображення.",
+    "file": "courses/video-systems.json",
+    "lessonCount": 5
+  },
+  {
+    "id": "batteries-safety",
+    "title": "06. Акумулятори та електробезпека",
+    "level": "A2",
+    "description": "Різновиди акумуляторів, читання позначень, наукові одиниці і відповідальне поводження.",
+    "file": "courses/batteries-safety.json",
+    "lessonCount": 3
+  },
+  {
+    "id": "virtual-workshop",
+    "title": "07. Віртуальна майстерня та інженерне мислення",
+    "level": "B1",
+    "description": "Каталогізація, читання документації, ескізи конструкцій і навчальні макети без інструкцій монтажу.",
+    "file": "courses/virtual-workshop.json",
+    "lessonCount": 4
+  },
+  {
+    "id": "simulator",
+    "title": "08. Симулятори та навчальний прогрес",
+    "level": "A1–B1",
+    "description": "Знайомство з поняттями віртуального середовища, доступністю інтерфейсу та самооцінкою.",
+    "file": "courses/simulator.json",
+    "lessonCount": 2
+  },
+  {
+    "id": "civilian-safety",
+    "title": "09. Цивільна безпека та відповідальність",
+    "level": "A1",
+    "description": "Дії цивільної людини при повітряній небезпеці, підозрілих предметах та захист приватності.",
+    "file": "courses/civilian-safety.json",
+    "lessonCount": 3
+  },
+  {
+    "id": "case-studies",
+    "title": "10. Реальні випадки та аналіз помилок",
+    "level": "B1–B2",
+    "description": "Документовані авіаційні інциденти, робота з джерелами, причинно-наслідковий аналіз.",
+    "file": "courses/case-studies.json",
+    "lessonCount": 3
+  }
+]

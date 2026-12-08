@@ -1,0 +1,38 @@
+{
+  "archive-8": {
+    "title": "Суомалайнен А. Безпілотники: автомобілі, дрони, мультикоптери (2018)",
+    "note": "Архів 1, 8.pdf. Тематичне джерело загальних понять; застарілі моделі й норми не перенесено."
+  },
+  "archive-12": {
+    "title": "Цифрові системи",
+    "note": "Архів 1, 12.pdf. Загальні поняття сигналів; спеціалізовані застосування не включено."
+  },
+  "archive-16": {
+    "title": "Fahlstrom, Gleason, Sadraey. Introduction to UAV Systems, 5th ed.",
+    "note": "Архів 1, 16.pdf (російськомовний переклад). Загальноінженерна тематика. Тексти уроків авторські, не дослівний переклад."
+  },
+  "archive-36": {
+    "title": "Бурдаков С. Ф., Марков А. О. Керування квадрокоптером (2016)",
+    "note": "Архів 1, 36.pdf. Загальні фізичні та математичні поняття; не переносилися спеціальні алгоритми керування."
+  },
+  "ntsb-2017": {
+    "title": "NTSB: Inflight collision of UAS and helicopter, DCA17IA202 (2017)",
+    "url": "https://www.ntsb.gov/investigations/pages/DCA17IA202.aspx"
+  },
+  "aaib-2019": {
+    "title": "AAIB Bulletin 03/2021: Alauda Airspeeder Mk II, подія 4 липня 2019",
+    "url": "https://assets.publishing.service.gov.uk/media/602cdf5ee90e0709e0ffab7f/AAIB_Bulletin_03-2021.pdf#page=27"
+  },
+  "dsns-1": {
+    "title": "ДСНС: мінна безпека після обстрілу",
+    "url": "https://bezpeka.dsns.gov.ua/materials/minna-bezpeka-pislya-obstrilu-shcho-potribno-znaty"
+  },
+  "dsns-2": {
+    "title": "ДСНС: дії під час обстрілів та бомбардувань",
+    "url": "https://bezpeka.dsns.gov.ua/materials/diyi-pid-chas-obstriliv-ta-bombarduvan-pravyla-bezpeky"
+  },
+  "easa": {
+    "title": "EASA: Easy Access Rules for Unmanned Aircraft Systems (ЄС; не правила України)",
+    "url": "https://www.easa.europa.eu/en/document-library/easy-access-rules/online-publications/easy-access-rules-unmanned-aircraft-systems?erules-id=ERULES-1963177438-15550"
+  }
+}
