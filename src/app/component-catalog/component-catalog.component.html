@@ -1,0 +1,70 @@
+<main class="catalog-page">
+  <header class="hero">
+    <span class="eyebrow">FPV DRONE ACADEMY UA / БАЗА ЗНАНЬ</span>
+    <h1>{{ data()?.title || 'Навчальний розділ' }}</h1>
+    <p>{{ data()?.description || 'Довідник і навчальні матеріали українською.' }}</p>
+    @if (data()) { <span class="pill">{{ count() }} навчальних карток</span> }
+  </header>
+  @if (loading()) { <p class="notice" role="status">Завантаження матеріалів…</p> }
+  @else if (error()) {
+    <div class="notice" role="alert">{{ error() }} <button type="button" (click)="load()">Повторити</button></div>
+  } @else {
+    <div class="layout">
+      <aside class="sidebar" aria-label="Теми й підтеми">
+        <label for="catalog-search">Пошук у розділі</label>
+        <input id="catalog-search" #searchBox type="search" placeholder="Наприклад: камера" [value]="query()" (input)="search(searchBox.value)">
+        @for (g of filtered(); track g.id) {
+          <button class="group" type="button" (click)="toggle(g.id)" [attr.aria-expanded]="expanded().includes(g.id)">
+            <span>{{ g.title }}</span><span>{{ expanded().includes(g.id) ? '−' : '+' }}</span>
+          </button>
+          @if (expanded().includes(g.id)) {
+            <div class="subtree">
+              @for (c of g.cards; track c.id) {
+                <button type="button" class="node" [class.active]="selectedId() === c.id" [attr.aria-current]="selectedId() === c.id ? 'true' : null" (click)="choose(g.id, c.id)">
+                  {{ c.title }} <small>{{ c.term }}</small>
+                </button>
+              }
+            </div>
+          }
+        } @empty { <p>Нічого не знайдено. Зміни пошуковий запит.</p> }
+      </aside>
+      <article class="panel" aria-label="Навчальний матеріал">
+        @if (selected(); as c) {
+          <span class="eyebrow">{{ c.term }}</span>
+          <h2>{{ c.title }}</h2>
+          <p class="lead">{{ c.intro }}</p>
+          @if (cardPhotos().length) {
+            <app-academy-photo-gallery [photos]="cardPhotos()"></app-academy-photo-gallery>
+            @if (cardPhotos()[0]?.kind === 'photo') {
+            <details class="concept-drawing"><summary>Показати умовну навчальну ілюстрацію</summary>
+              <figure><img [src]="imageUrl(c.image)" [alt]="c.imageAlt" loading="lazy">
+                <figcaption>{{ c.imageAlt }} · не монтажна схема.</figcaption>
+              </figure>
+            </details>
+            }
+          } @else {
+            <figure><img [src]="imageUrl(c.image)" [alt]="c.imageAlt" width="720" height="320">
+              <figcaption>{{ c.imageAlt }} · умовна навчальна ілюстрація.</figcaption>
+            </figure>
+          }
+          @for (s of c.sections; track $index) {
+            <section class="topic"><h3>{{ s.title }}</h3><p>{{ s.text }}</p></section>
+          }
+          <section class="topic practice"><h3>Самостійне завдання</h3><p>{{ c.task }}</p></section>
+          <section class="topic"><h3>Перевір себе</h3><p>{{ c.question }}</p>
+            <details><summary>Показати відповідь</summary><p>{{ c.answer }}</p></details>
+          </section>
+        }
+        @if (data(); as d) {
+          @if (d.sources.length) {
+            <section class="topic"><h3>Додаткові джерела</h3>
+              <ul>@for (source of d.sources; track source.url) {
+                <li><a [href]="source.url" target="_blank" rel="noopener noreferrer">{{ source.title }}</a></li>
+              }</ul>
+            </section>
+          }
+        }
+      </article>
+    </div>
+  }
+</main>

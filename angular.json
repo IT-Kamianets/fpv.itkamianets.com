@@ -1,3 +1,4 @@
+
 {
 	"$schema": "./node_modules/@angular/cli/lib/config/schema.json",
 	"version": 1,
@@ -55,10 +56,17 @@
 								"glob": "**/*.json",
 								"input": "src/i18n",
 								"output": "/i18n/"
+							},
+							{
+								"glob": "**/*",
+								"input": "src/data/academy",
+								"output": "/data/academy/"
 							}
 						],
-						"styles": ["node_modules/@wawjs/ngx-ui/styles.css",
-					"src/styles.scss"],
+						"styles": [
+							"node_modules/@wawjs/ngx-ui/styles.css",
+							"src/styles.scss"
+						],
 						"server": "src/main.server.ts",
 						"outputMode": "server",
 						"security": {

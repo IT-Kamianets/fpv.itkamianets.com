@@ -1,0 +1,208 @@
+<main class="academy">
+  <header class="top-osd">
+    <div class="brand">
+      <span class="rec"><span aria-hidden="true">●</span> OSD LIVE</span>
+      <h1>FPV <span>DRONE ACADEMY</span> UA</h1>
+      <p>ОСВІТНІЙ ЦЕНТР · ТЕОРІЯ · ПРАКТИКА</p>
+    </div>
+    <div class="telemetry" aria-label="Навчальний каталог">
+      <div><strong>{{ index().length || '—' }}</strong><span>МОДУЛІ</span></div>
+      <div><strong>{{ totalLessons() || '—' }}</strong><span>УРОКИ</span></div>
+    </div>
+  </header>
+
+  <div class="academy-layout">
+    <aside class="sidebar" aria-label="Навчальна програма">
+      <div class="sidebar-heading">
+        <span class="eyebrow">01 // НАВІГАЦІЯ</span>
+        <h2>Навчальні модулі</h2>
+        <p>Натисни на модуль, щоб розгорнути уроки та підтеми.</p>
+      </div>
+
+      <div class="status" *ngIf="loading() && !index().length">Завантаження каталогу...</div>
+
+      <nav class="catalog" aria-label="Курси та уроки">
+        <div class="course-node" *ngFor="let item of index(); let ci = index">
+          <button type="button" class="course-button"
+                  [class.active]="selectedCourseId() === item.id"
+                  [attr.aria-expanded]="expandedCourseId() === item.id"
+                  [attr.aria-controls]="'course-' + item.id"
+                  (click)="toggleCourse(item.id)">
+            <span class="course-number">{{ ci + 1 | number:'2.0-0' }}</span>
+            <span class="node-text">
+              <strong>{{ item.title }}</strong>
+              <small>{{ item.lessonCount }} уроків · {{ item.level }}</small>
+            </span>
+            <span class="chevron" aria-hidden="true">{{ expandedCourseId() === item.id ? '−' : '+' }}</span>
+          </button>
+          <div class="lesson-tree" [id]="'course-' + item.id"
+               [hidden]="expandedCourseId() !== item.id">
+            <p class="status" *ngIf="loading() && selectedCourseId() === item.id">Завантаження уроків...</p>
+            <ng-container *ngIf="course() as c">
+              <ng-container *ngIf="c.id === item.id">
+                <div class="lesson-node" *ngFor="let l of c.lessons; let li = index">
+                  <button type="button" class="lesson-button"
+                          [class.active]="lessonIndex() === li"
+                          [attr.aria-expanded]="expandedLessonIndex() === li"
+                          [attr.aria-controls]="'lesson-' + c.id + '-' + li"
+                          (click)="toggleLesson(li)">
+                    <span class="lesson-number">{{ li + 1 }}.</span>
+                    <span class="node-text">{{ l.title }}</span>
+                    <span class="chevron" aria-hidden="true">{{ expandedLessonIndex() === li ? '−' : '+' }}</span>
+                  </button>
+                  <div [id]="'lesson-' + c.id + '-' + li"
+                       [hidden]="expandedLessonIndex() !== li">
+                    <ng-container *ngIf="lessonIndex() === li && expandedLessonIndex() === li">
+                      <div class="subtopic-tree">
+                        <button type="button" *ngFor="let s of sections(); let si = index"
+                                class="subtopic-button" [class.active]="selectedSection() === si"
+                                [attr.aria-current]="selectedSection() === si ? 'location' : null"
+                                (click)="openSection(si)">
+                          <span aria-hidden="true">›</span><span>{{ s.title }}</span>
+                        </button>
+                        <button type="button" class="subtopic-button" *ngIf="l.quiz?.length"
+                                [class.active]="selectedSection() === 'quiz'"
+                                (click)="openSection('quiz')">
+                          <span aria-hidden="true">›</span><span>Самоперевірка</span>
+                        </button>
+                      </div>
+                    </ng-container>
+                  </div>
+                </div>
+              </ng-container>
+            </ng-container>
+          </div>
+        </div>
+      </nav>
+    </aside>
+
+    <div class="content-panel">
+      <div class="empty-state" role="status" *ngIf="loading()">
+        <span class="eyebrow">ЗАВАНТАЖЕННЯ</span>
+        <h2>Відкриваємо навчальний матеріал...</h2>
+      </div>
+      <div class="empty-state error" role="alert" *ngIf="error()">
+        <h2>Матеріал недоступний</h2>
+        <p>{{ error() }}</p>
+        <button type="button" class="action-button" (click)="retry()">СПРОБУВАТИ ЩЕ РАЗ</button>
+      </div>
+
+      <ng-container *ngIf="!loading() && !error()">
+        <ng-container *ngIf="course() as c">
+          <header class="course-intro">
+            <span class="eyebrow">02 // НАВЧАЛЬНИЙ МАТЕРІАЛ</span>
+            <h2>{{ c.title }}</h2>
+            <p>{{ c.description }}</p>
+            <span class="pill">РІВЕНЬ: {{ c.level }}</span>
+            <span class="pill">{{ c.lessons.length }} УРОКІВ</span>
+          </header>
+          <article *ngIf="lesson() as l" class="lesson-content">
+            <header class="lesson-header">
+              <span class="eyebrow">УРОК {{ lessonIndex() + 1 }} / {{ c.lessons.length }}</span>
+              <h2>{{ l.title }}</h2>
+            </header>
+
+            <app-academy-photo-gallery [photos]="lessonPhotos()"></app-academy-photo-gallery>
+            @if (l.media?.length) {
+              @if (lessonPhotos().length) {
+                <details class="concept-drawing">
+                  <summary>Показати додаткову схему</summary>
+                  <figure *ngFor="let m of l.media">
+                    <img [src]="m.src" [alt]="m.alt" loading="lazy">
+                    <figcaption>{{ m.alt }}</figcaption>
+                  </figure>
+                </details>
+              } @else {
+                <figure *ngFor="let m of l.media">
+                  <img [src]="m.src" [alt]="m.alt" loading="lazy">
+                  <figcaption>{{ m.alt }}</figcaption>
+                </figure>
+              }
+            }
+
+            <section *ngFor="let s of sections(); let si = index"
+                     class="topic-section"
+                     [class.selected]="selectedSection() === si"
+                     [attr.data-kind]="s.kind"
+                     [id]="'academy-section-' + si"
+                     tabindex="-1">
+              <span class="section-kicker">{{ sectionLabel(s.kind) }}</span>
+              <h3>{{ s.title }}</h3>
+              <p class="section-text">{{ s.text }}</p>
+            </section>
+
+            <section class="topic-section" id="academy-quiz" tabindex="-1"
+                     *ngIf="l.quiz?.length" [class.selected]="selectedSection() === 'quiz'">
+              <span class="section-kicker">ПЕРЕВІР СЕБЕ</span>
+              <h3>Самоперевірка</h3>
+              <p>Спочатку відповідай самостійно, потім відкрий відповідь.</p>
+              <details *ngFor="let q of l.quiz">
+                <summary>{{ q.question }}</summary>
+                <p>{{ q.answer }}</p>
+              </details>
+            </section>
+
+            <aside class="sports-link" aria-label="Зовнішній ресурс для спортивного дозвілля">
+              <span class="section-kicker">ЗОВНІШНІЙ РЕСУРС</span>
+              <h3>Liftoff®: FPV Drone Racing</h3>
+              <p>Окрема відеогра про спортивні FPV-перегони. Не входить до навчальних завдань цього уроку.</p>
+              <button type="button" class="action-button steam-launch"
+                [disabled]="steamDevice() !== 'desktop'"
+                (click)="openSteam()">
+                ЗАПУСТИТИ LIFTOFF У STEAM ↗
+              </button>
+
+              @if (steamDevice() === 'checking') {
+                <p class="steam-warning" role="status">Перевіряємо тип пристрою…</p>
+              } @else if (steamDevice() === 'unsupported') {
+                <p class="steam-warning" role="status">
+                  ⚠ Запуск Liftoff доступний лише з ПК або ноутбука.
+                  Відкрий сайт на комп'ютері з установленим Steam.
+                </p>
+              } @else {
+                @if (steamRequested()) {
+                  <p class="steam-feedback" role="status">
+                    Запит на запуск надіслано. Якщо браузер запитує дозвіл, підтвердь відкриття Steam.
+                    Якщо гра не відкрилася, перевір наведені нижче вимоги.
+                  </p>
+                }
+                <div class="steam-requirements">
+                  <strong>Щоб гра відкрилася:</strong>
+                  <ul>
+                    <li>На комп'ютері має бути встановлений Steam.</li>
+                    <li>Увійди в обліковий запис із доступом до Liftoff.</li>
+                    <li>Якщо гри немає в бібліотеці, придбай її. Якщо не встановлена, установи через Steam.</li>
+                  </ul>
+                  <div class="steam-links">
+                    <a class="action-button" href="https://store.steampowered.com/about/" target="_blank" rel="noopener noreferrer">ВСТАНОВИТИ STEAM ↗</a>
+                    <a class="action-button" href="https://store.steampowered.com/app/410340/" target="_blank" rel="noopener noreferrer">СТОРІНКА LIFTOFF ↗</a>
+                  </div>
+                  <small>Сайт не має доступу до твоєї бібліотеки Steam і не може визначити, чи придбана або встановлена гра.</small>
+                </div>
+              }
+            </aside>
+            <div class="actions">
+              <button type="button" class="action-button"
+                      [disabled]="lessonIndex() === 0"
+                      (click)="selectLesson(lessonIndex() - 1)">← ПОПЕРЕДНІЙ</button>
+              <button type="button" class="action-button"
+                      [disabled]="lessonIndex() === c.lessons.length - 1"
+                      (click)="selectLesson(lessonIndex() + 1)">НАСТУПНИЙ →</button>
+            </div>
+          </article>
+
+          <details class="sources" *ngIf="c.sources?.length">
+            <summary>Джерела та додаткове читання</summary>
+            <ul>
+              <li *ngFor="let s of c.sources">
+                <a *ngIf="s.url; else localSource" [href]="s.url" target="_blank" rel="noopener noreferrer">{{ s.title }}</a>
+                <ng-template #localSource>{{ s.title }}</ng-template>
+                <small *ngIf="s.note">{{ s.note }}</small>
+              </li>
+            </ul>
+          </details>
+        </ng-container>
+      </ng-container>
+    </div>
+  </div>
+</main>
