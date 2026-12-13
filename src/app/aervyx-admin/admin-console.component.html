@@ -1,0 +1,35 @@
+<!-- aervyx-locale-v1 -->
+<section class="console">
+ <div class="head"><h2>{{ 'Керування AERVYX' | aervyxT }}</h2><button type="button" [disabled]="busy()" (click)="load()">{{ 'Оновити' | aervyxT }}</button></div>
+ <nav [attr.aria-label]="'Адміністративні розділи' | aervyxT">@for(t of tabs;track t.id){<button [disabled]="busy()" type="button" [class.active]="tab()===t.id" [attr.aria-pressed]="tab()===t.id" (click)="open(t.id)">{{ (t.label) | aervyxT }}</button>}</nav>
+ @if(error()){<p class="error" role="alert">{{error()}}</p>}@if(message()){<p class="success" role="status">{{ (message()) | aervyxT }}</p>}
+ @if(tab()==='overview'){ @if(summary();as s){
+  <div class="stats"><div><small>{{ 'Користувачі' | aervyxT }}</small><strong>{{s.users}}</strong></div><div><small>{{ 'Заблоковані' | aervyxT }}</small><strong>{{s.blocked}}</strong></div><div><small>{{ 'На перевірці' | aervyxT }}</small><strong>{{s.pending}}</strong></div><div><small>{{ 'Опубліковано' | aervyxT }}</small><strong>{{s.approved}}</strong></div></div>
+  <p class="muted">Модерація матеріалів доступна нижче в черзі.</p>
+ }}
+ @if(tab()==='users'||tab()==='articles'){
+  <form class="search" (submit)="search($event)">
+   <input [attr.aria-label]="'Пошук' | aervyxT" [placeholder]="tab()==='users'?'Ім’я або email':'Назва або автор'" [value]="query()" (input)="query.set($any($event.target).value)">
+   @if(tab()==='articles'){<select [attr.aria-label]="'Статус матеріалу' | aervyxT" [value]="status()" (change)="status.set($any($event.target).value)"><option value="all">{{ 'Усі' | aervyxT }}</option><option value="pending">{{ 'На перевірці' | aervyxT }}</option><option value="approved">{{ 'Опубліковано' | aervyxT }}</option><option value="rejected">{{ 'Відхилено / приховано' | aervyxT }}</option></select>}
+   <button type="submit" [disabled]="busy()">{{ 'Пошук' | aervyxT }}</button>
+  </form>
+  @if(tab()==='users'){
+   @for(u of users();track u.id){<article class="item"><div><strong>{{u.displayName}}</strong><small>{{u.email}}</small><small>{{ (u.role==='admin'?'Адміністратор':'Учасник') | aervyxT }} · {{u.created | date:'dd.MM.yyyy'}}</small><small [class.warning]="u.blockedAt">{{ (u.blockedAt?'Заблоковано: '+u.blockReason:'Доступ активний') | aervyxT }}</small></div>@if(u.role==='member'){<button type="button" [disabled]="busy()" (click)="beginUser(u)">{{ (u.blockedAt?'Відновити доступ':'Заблокувати') | aervyxT }}</button>}</article>}@empty{<p class="muted">Немає користувачів за запитом.</p>}
+  }@else{
+   @for(a of articles();track a.id){<article class="item"><div><strong>{{a.title}}</strong><small>{{a.author}} · {{label(a.status)}}</small>@if(a.review){<small>{{a.review}}</small>}</div>@if(a.status==='approved'){<button type="button" [disabled]="busy()" (click)="beginArticle(a)">{{ 'Приховати' | aervyxT }}</button>}</article>}@empty{<p class="muted">Немає матеріалів за запитом.</p>}
+  }
+  <div class="pagination"><button type="button" [disabled]="offset()===0||busy()" (click)="page(-1)">{{ '← Назад' | aervyxT }}</button><small>Сторінка {{offset()/25+1}}</small><button type="button" [disabled]="!more()||busy()" (click)="page(1)">{{ 'Далі →' | aervyxT }}</button></div>
+ }
+ @if(tab()==='audit'){
+  @for(a of audit();track a.id){<article class="item"><div><strong>{{label(a.action)}}</strong><small>{{a.admin}} · {{a.created | date:'dd.MM.yyyy HH:mm'}}</small><small>{{a.target}}</small>@if(a.reason){<p>{{a.reason}}</p>}</div></article>}@empty{<p class="muted">Журнал поки порожній.</p>}
+ }
+ @if(action();as a){
+  <form class="confirm" (submit)="execute($event)">
+   <h3>{{ (a.kind==='block'?'Заблокувати':a.kind==='unblock'?'Відновити доступ':'Приховати публікацію') | aervyxT }}: {{a.name}}</h3>
+   @if(a.kind==='block'){<p>Сеанси учасника буде завершено. Матеріали та записи прогресу збережуться.</p>}
+   <label for="admin-action-reason">{{ 'Причина' | aervyxT }}</label><textarea id="admin-action-reason" minlength="5" maxlength="300" required [value]="reason()" (input)="reason.set($any($event.target).value)" rows="3"></textarea>
+   <label class="check"><input type="checkbox" [checked]="confirmed()" (change)="confirmed.set($any($event.target).checked)"> Підтверджую цю дію.</label>
+   <div class="head"><button type="submit" class="danger" [disabled]="busy()||!confirmed()||reason().trim().length<5">{{ 'Підтвердити' | aervyxT }}</button><button type="button" [disabled]="busy()" (click)="action.set(null)">{{ 'Скасувати' | aervyxT }}</button></div>
+  </form>
+ }
+</section>

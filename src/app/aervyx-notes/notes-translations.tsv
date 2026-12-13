@@ -1,0 +1,61 @@
+← Моя панель	← Dashboard	← Panel główny	← Dashboard	← Tableau de bord	← Panel principal
+Мої конспекти	My notes	Moje notatki	Meine Notizen	Mes notes	Mis apuntes
+Нова нотатка	New note	Nowa notatka	Neue Notiz	Nouvelle note	Nueva nota
+Твій особистий зошит	Your personal notebook	Twój osobisty notatnik	Dein persönliches Notizbuch	Ton carnet personnel	Tu cuaderno personal
+Увійди в акаунт, щоб створювати приватні нотатки.	Sign in to create private notes.	Zaloguj się, aby tworzyć prywatne notatki.	Melde dich an, um private Notizen zu erstellen.	Connecte-toi pour créer des notes privées.	Inicia sesión para crear notas privadas.
+Для збереження нотаток потрібне підключення до сервера акаунтів.	Saving notes requires a connection to the account server.	Zapisywanie notatek wymaga połączenia z serwerem kont.	Zum Speichern von Notizen ist eine Verbindung zum Kontoserver nötig.	L’enregistrement des notes nécessite une connexion au serveur des comptes.	Guardar notas requiere conexión al servidor de cuentas.
+Нотатки не публікуються у спільноті. Вони збережені у твоєму акаунті.	Notes are not published in the community. They are saved in your account.	Notatki nie są publikowane w społeczności. Są zapisywane na Twoim koncie.	Notizen werden nicht in der Community veröffentlicht. Sie werden in deinem Konto gespeichert.	Les notes ne sont pas publiées dans la communauté. Elles sont enregistrées dans ton compte.	Las notas no se publican en la comunidad. Se guardan en tu cuenta.
+Конспект до уроку	Lesson note	Notatka do lekcji	Notiz zur Lektion	Note de leçon	Apunte de la lección
+Очистити	Clear	Wyczyść	Löschen	Effacer	Borrar
+Нотатки	Notes	Notatki	Notizen	Notes	Apuntes
+Пошук по нотатках	Search notes	Szukaj w notatkach	Notizen suchen	Rechercher des notes	Buscar apuntes
+Назва або текст	Title or text	Tytuł lub tekst	Titel oder Text	Titre ou texte	Título o texto
+Папки	Folders	Foldery	Ordner	Dossiers	Carpetas
+Без папки	No folder	Bez folderu	Ohne Ordner	Sans dossier	Sin carpeta
+Керування папками	Manage folders	Zarządzaj folderami	Ordner verwalten	Gérer les dossiers	Gestionar carpetas
+Назва папки	Folder name	Nazwa folderu	Ordnername	Nom du dossier	Nombre de carpeta
+Створити	Create	Utwórz	Erstellen	Créer	Crear
+Перейменувати	Rename	Zmień nazwę	Umbenennen	Renommer	Renombrar
+Видалити папку	Delete folder	Usuń folder	Ordner löschen	Supprimer le dossier	Eliminar carpeta
+Пошук…	Searching…	Wyszukiwanie…	Suche läuft…	Recherche…	Buscando…
+Немає нотаток за цим фільтром.	No notes match this filter.	Brak notatek dla tego filtra.	Keine Notizen entsprechen diesem Filter.	Aucune note ne correspond à ce filtre.	No hay notas para este filtro.
+Експорт збережених нотаток (JSON)	Export saved notes (JSON)	Eksport zapisanych notatek (JSON)	Gespeicherte Notizen exportieren (JSON)	Exporter les notes enregistrées (JSON)	Exportar notas guardadas (JSON)
+Редактор	Editor	Edytor	Editor	Éditeur	Editor
+Збереження…	Saving…	Zapisywanie…	Speichern…	Enregistrement…	Guardando…
+Конфлікт версій	Version conflict	Konflikt wersji	Versionskonflikt	Conflit de versions	Conflicto de versiones
+Не збережено	Not saved	Niezapisane	Nicht gespeichert	Non enregistré	No guardado
+Збережено	Saved	Zapisano	Gespeichert	Enregistré	Guardado
+Запис на сервері змінився або видалений. Твоя чернетка не втрачена.	The server record was changed or deleted. Your draft is still here.	Zapis na serwerze zmieniono lub usunięto. Twój szkic nadal jest dostępny.	Der Eintrag auf dem Server wurde geändert oder gelöscht. Dein Entwurf ist noch vorhanden.	La note sur le serveur a été modifiée ou supprimée. Ton brouillon est toujours disponible.	La nota del servidor cambió o se eliminó. Tu borrador sigue aquí.
+Відкрити серверну версію	Open server version	Otwórz wersję z serwera	Serverversion öffnen	Ouvrir la version du serveur	Abrir versión del servidor
+Зберегти як копію	Save as a copy	Zapisz jako kopię	Als Kopie speichern	Enregistrer une copie	Guardar como copia
+Папка	Folder	Folder	Ordner	Dossier	Carpeta
+Прив’язаний урок	Linked lesson	Powiązana lekcja	Verknüpfte Lektion	Leçon associée	Lección vinculada
+Без уроку	No lesson	Bez lekcji	Ohne Lektion	Sans leçon	Sin lección
+Урок недоступний	Lesson unavailable	Lekcja niedostępna	Lektion nicht verfügbar	Leçon indisponible	Lección no disponible
+Відкрити урок	Open lesson	Otwórz lekcję	Lektion öffnen	Ouvrir la leçon	Abrir lección
+Текст конспекту	Note text	Tekst notatki	Notiztext	Texte de la note	Texto del apunte
+Запиши свої думки…	Write your thoughts…	Zapisz swoje myśli…	Schreibe deine Gedanken…	Note tes idées…	Escribe tus ideas…
+Автозбереження після паузи	Autosave after a pause	Automatyczny zapis po przerwie	Automatisch nach einer Pause speichern	Sauvegarde automatique après une pause	Guardado automático tras una pausa
+Експорт TXT	Export TXT	Eksport TXT	TXT exportieren	Exporter en TXT	Exportar TXT
+Видалити	Delete	Usuń	Löschen	Supprimer	Eliminar
+Відкрий нотатку зі списку або створи нову.	Open a note from the list or create a new one.	Otwórz notatkę z listy lub utwórz nową.	Öffne eine Notiz aus der Liste oder erstelle eine neue.	Ouvre une note de la liste ou crée-en une nouvelle.	Abre una nota de la lista o crea una nueva.
+Є незбережені зміни. Вийти без збереження?	There are unsaved changes. Leave without saving?	Są niezapisane zmiany. Wyjść bez zapisu?	Es gibt ungespeicherte Änderungen. Ohne Speichern verlassen?	Des modifications ne sont pas enregistrées. Quitter sans enregistrer ?	Hay cambios sin guardar. ¿Salir sin guardar?
+Є незбережені зміни. Відкрити іншу нотатку?	There are unsaved changes. Open another note?	Są niezapisane zmiany. Otworzyć inną notatkę?	Es gibt ungespeicherte Änderungen. Andere Notiz öffnen?	Des modifications ne sont pas enregistrées. Ouvrir une autre note ?	Hay cambios sin guardar. ¿Abrir otra nota?
+Видалити цю нотатку назавжди?	Delete this note permanently?	Trwale usunąć tę notatkę?	Diese Notiz endgültig löschen?	Supprimer définitivement cette note ?	¿Eliminar esta nota definitivamente?
+Видалити папку? Нотатки залишаться без папки.	Delete the folder? Notes will remain unfiled.	Usunąć folder? Notatki pozostaną bez folderu.	Ordner löschen? Die Notizen bleiben ohne Ordner erhalten.	Supprimer le dossier ? Les notes resteront sans dossier.	¿Eliminar la carpeta? Las notas quedarán sin carpeta.
+Без назви	Untitled	Bez tytułu	Ohne Titel	Sans titre	Sin título
+Нотатку створено.	Note created.	Utworzono notatkę.	Notiz erstellt.	Note créée.	Nota creada.
+Нотатку видалено.	Note deleted.	Usunięto notatkę.	Notiz gelöscht.	Note supprimée.	Nota eliminada.
+Чернетку збережено окремою копією.	Draft saved as a separate copy.	Szkic zapisano jako osobną kopię.	Entwurf als separate Kopie gespeichert.	Brouillon enregistré comme copie distincte.	Borrador guardado como copia separada.
+Папки оновлено.	Folders updated.	Zaktualizowano foldery.	Ordner aktualisiert.	Dossiers mis à jour.	Carpetas actualizadas.
+Вкажи назву нотатки.	Enter a note title.	Wpisz tytuł notatki.	Gib einen Notiztitel ein.	Saisis un titre de note.	Introduce un título para la nota.
+Нотатку змінено на іншому пристрої.	The note was changed on another device.	Notatka została zmieniona na innym urządzeniu.	Die Notiz wurde auf einem anderen Gerät geändert.	La note a été modifiée sur un autre appareil.	La nota se modificó en otro dispositivo.
+Нотатку не знайдено.	Note not found.	Nie znaleziono notatki.	Notiz nicht gefunden.	Note introuvable.	Nota no encontrada.
+Папку не знайдено.	Folder not found.	Nie znaleziono folderu.	Ordner nicht gefunden.	Dossier introuvable.	Carpeta no encontrada.
+Папка з такою назвою вже існує.	A folder with that name already exists.	Folder o tej nazwie już istnieje.	Ein Ordner mit diesem Namen existiert bereits.	Un dossier portant ce nom existe déjà.	Ya existe una carpeta con ese nombre.
+Досягнуто ліміту 100 нотаток.	The limit of 100 notes has been reached.	Osiągnięto limit 100 notatek.	Das Limit von 100 Notizen ist erreicht.	La limite de 100 notes est atteinte.	Se alcanzó el límite de 100 notas.
+Досягнуто ліміту 30 папок.	The limit of 30 folders has been reached.	Osiągnięto limit 30 folderów.	Das Limit von 30 Ordnern ist erreicht.	La limite de 30 dossiers est atteinte.	Se alcanzó el límite de 30 carpetas.
+Назва: 1–120 символів.	Title: 1–120 characters.	Tytuł: 1–120 znaków.	Titel: 1–120 Zeichen.	Titre : 1–120 caractères.	Título: 1–120 caracteres.
+Текст: до 5000 символів.	Text: up to 5,000 characters.	Tekst: do 5000 znaków.	Text: bis zu 5000 Zeichen.	Texte : jusqu’à 5 000 caractères.	Texto: hasta 5000 caracteres.
+Створити конспект	Create a note	Utwórz notatkę	Notiz erstellen	Créer une note	Crear un apunte
+Особисті записи та конспекти	Personal records and notes	Osobiste zapisy i notatki	Persönliche Aufzeichnungen und Notizen	Notes et annotations personnelles	Registros y apuntes personales

@@ -1,0 +1,84 @@
+<section class="dashboard">
+ <header class="dash-head">
+  <div><a routerLink="/menu">{{'← Усі розділи' | aervyxT}}</a><h1>{{'Моя панель'|aervyxT}}</h1></div>
+  @if(phase()==='ready'){<button class="refresh" type="button" (click)="load()" [attr.aria-label]="'Оновити статистику'|aervyxT">↻ {{'Оновити'|aervyxT}}</button>}
+ </header>
+ @if(phase()==='loading'){
+  <div class="panel state" role="status"><p>{{'Завантаження…'|aervyxT}}</p></div>
+ }@else if(phase()==='guest'){
+  <article class="panel state"><h2>{{'Твоя особиста навчальна панель'|aervyxT}}</h2><p>{{'Увійди, щоб побачити власний прогрес, досягнення та обране.'|aervyxT}}</p><a class="primary" routerLink="/account">{{'Увійти'|aervyxT}} →</a><a routerLink="/">{{'Відкрити академію →'|aervyxT}}</a></article>
+ }@else if(phase()==='error'){
+  <article class="panel state"><h2>{{'Статистика недоступна'|aervyxT}}</h2><p>{{'Перевір з’єднання з сервером акаунтів та спробуй ще раз.'|aervyxT}}</p><button class="primary" type="button" (click)="load()">{{'Спробувати ще раз'|aervyxT}}</button><a routerLink="/account">{{'Особистий кабінет'|aervyxT}} →</a></article>
+ }@else if(data();as d){
+  <header class="panel welcome">
+   <div class="identity">
+    <div class="avatar" [attr.data-color]="d.profile.profile.avatar" aria-hidden="true">{{d.profile.profile.displayName.slice(0,1).toUpperCase()}}</div>
+    <div><p>{{'Вітаємо в академії'|aervyxT}}</p><h2>{{d.profile.profile.displayName}}</h2></div>
+   </div>
+   <a routerLink="/account">{{'Профіль'|aervyxT}} →</a>
+  </header>
+  <div class="metrics">
+   <article class="panel metric"><span>{{'Рівень'|aervyxT}}</span><strong>{{number(d.stats.level.number)}}</strong><small>{{d.stats.level.name|aervyxT}}</small></article>
+   <article class="panel metric"><span>{{'Досвід'|aervyxT}}</span><strong class="accent">{{number(d.stats.xp)}} <small>XP</small></strong><small>{{'Теоретичний прогрес'|aervyxT}}</small></article>
+   <article class="panel metric"><span>{{'Прочитані уроки'|aervyxT}}</span><strong>{{d.stats.available?number(d.stats.read)+' / '+number(d.stats.lessons):'—'}}</strong><small>{{percent(progress())}}</small></article>
+   <article class="panel metric"><span>{{'Активні дні за тиждень'|aervyxT}}</span><strong>{{number(activeDays())}} / 7</strong><small>{{'Збережені навчальні дії'|aervyxT}}</small></article>
+  </div>
+  <div class="overview">
+   <article class="panel progress-panel">
+    <div class="heading"><h2>{{'Загальний прогрес'|aervyxT}}</h2><strong class="accent">{{percent(progress())}}</strong></div>
+    @if(progress()!==null){<progress max="100" [value]="progress() ?? 0" [attr.aria-label]="'Загальний прогрес'|aervyxT"></progress>}
+    @else{<p class="muted">{{'Каталог уроків недоступний'|aervyxT}}</p>}
+    <div class="heading"><small>{{'Прогрес рівня'|aervyxT}}</small><strong>{{percent(level())}}</strong></div>
+    @if(level()!==null){<progress max="100" [value]="level() ?? 0" [attr.aria-label]="'Прогрес рівня'|aervyxT"></progress>}
+    @if(d.stats.level.next!==null){<p class="muted">{{'До наступного рівня'|aervyxT}}: {{number((d.stats.level.next ?? d.stats.xp)-d.stats.xp)}} XP</p>}
+    @else{<p class="muted">{{'Максимальний рівень'|aervyxT}}</p>}
+    <p class="muted">{{'Рівні та XP відображають теоретичний прогрес, а не практичну кваліфікацію.'|aervyxT}}</p>
+   </article>
+   <article class="panel continue-panel">
+    <h2>{{'Продовжити навчання'|aervyxT}}</h2>
+    @if(d.profile.last;as last){
+     <small>{{'Останній збережений урок'|aervyxT}}</small>
+     <h3 lang="uk">{{last.title}}</h3><p lang="uk">{{last.courseTitle}}</p>
+     <a class="primary" [routerLink]="['/']" [queryParams]="{course:last.courseId,lesson:last.lessonId}">{{'Відкрити останній урок'|aervyxT}} →</a>
+    }@else{<p>{{'У тебе ще немає збереженого прогресу.'|aervyxT}}</p><a class="primary" routerLink="/">{{'Відкрити академію →'|aervyxT}}</a>}
+   </article>
+  </div>
+  <article class="panel activity-panel">
+   <div class="heading"><h2>{{'Активність за 7 днів'|aervyxT}}</h2><span class="muted">UTC</span></div>
+   <p class="muted">{{'Кількість унікальних збережених навчальних дій за день.'|aervyxT}}</p>
+   <div class="legend"><span><i class="key read"></i>{{'Прочитано'|aervyxT}}</span><span><i class="key saved"></i>{{'Закладки'|aervyxT}}</span><span><i class="key quiz"></i>{{'Правильні відповіді'|aervyxT}}</span></div>
+   <div class="chart" aria-hidden="true">
+    @for(dayData of d.stats.days;track dayData.date){
+     <div class="column">
+      <strong>{{number(count(dayData))}}</strong>
+      <div class="track"><div class="segment quiz" [style.height.%]="barHeight(dayData.quiz)"></div><div class="segment saved" [style.height.%]="barHeight(dayData.bookmarks)"></div><div class="segment read" [style.height.%]="barHeight(dayData.read)"></div></div>
+      <small>{{day(dayData)}}</small>
+     </div>
+    }
+   </div>
+   <details><summary>{{'Детальні дані'|aervyxT}}</summary><div class="table-wrap"><table><thead><tr><th>{{'Дата'|aervyxT}}</th><th>{{'Прочитано'|aervyxT}}</th><th>{{'Закладки'|aervyxT}}</th><th>{{'Правильні відповіді'|aervyxT}}</th></tr></thead><tbody>@for(dayData of d.stats.days;track dayData.date){<tr><td>{{day(dayData,true)}}</td><td>{{number(dayData.read)}}</td><td>{{number(dayData.bookmarks)}}</td><td>{{number(dayData.quiz)}}</td></tr>}</tbody></table></div></details>
+  </article>
+  <div class="overview">
+   <article class="panel"><div class="heading"><h2>{{'Моя бібліотека'|aervyxT}}</h2><a routerLink="/search" [queryParams]="{view:'saved'}">{{'Обране'|aervyxT}} →</a></div>
+    <p>{{'Уроки'|aervyxT}}: <strong>{{d.profile.available?number(d.stats.bookmarks):'—'}}</strong> · {{'Сторінки'|aervyxT}}: <strong>{{d.pages.available?number(d.pages.items.length):'—'}}</strong></p>
+    @for(item of savedLessons();track item.courseId+':'+item.lessonId){<a class="saved-link" [routerLink]="['/']" [queryParams]="{course:item.courseId,lesson:item.lessonId}"><span lang="uk">{{item.title}}</span> →</a>}
+    @empty{<p class="muted">{{'Немає закладок.'|aervyxT}}</p>}
+   </article>
+   <article class="panel"><div class="heading"><h2>{{'Досягнення'|aervyxT}}</h2><strong>{{number(awards().length)}} / {{number(d.stats.awards.length)}}</strong></div>
+    @for(item of awards().slice(0,3);track item.id){<div class="award"><span aria-hidden="true">★</span><strong>{{item.name|aervyxT}}</strong></div>}
+    @empty{<p class="muted">{{'Поки немає отриманих досягнень.'|aervyxT}}</p>}
+    <a routerLink="/account">{{'Усі досягнення →'|aervyxT}}</a>
+   </article>
+  </div>
+  <article class="panel notes-link"><div class="heading"><h2>{{'Мої конспекти'|aervyxT}}</h2><a routerLink="/notes">{{'Нотатки'|aervyxT}} →</a></div><p class="muted">{{'Особисті записи та конспекти'|aervyxT}}</p></article>
+  <p><a routerLink="/glossary">{{'Словник і картки'|aervyxT}} →</a></p>
+  <p><a routerLink="/planner">{{'Навчальний планер'|aervyxT}} →</a></p>
+  <p><a routerLink="/feedback">{{'Відгуки про сайт'|aervyxT}} →</a></p>
+  <p><a routerLink="/release">{{'Офлайн та оновлення'|aervyxT}} →</a></p>
+  <app-aervyx-study-reminders></app-aervyx-study-reminders>
+  <nav class="quick" [attr.aria-label]="'Швидкий доступ'|aervyxT">
+   <a routerLink="/account">{{'Профіль'|aervyxT}} →</a><a routerLink="/exam">{{'Іспит'|aervyxT}} →</a><a routerLink="/community">{{'Спільнота'|aervyxT}} →</a><a routerLink="/security">{{'Безпека'|aervyxT}} →</a>
+  </nav>
+  @if(refreshed()!==null){<p class="muted updated">{{'Оновлено'|aervyxT}} {{time(refreshed() ?? 0)}}</p>}
+ }
+</section>

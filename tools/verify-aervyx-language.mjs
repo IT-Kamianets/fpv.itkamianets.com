@@ -1,0 +1,34 @@
+import assert from 'node:assert/strict';
+import {readFileSync,writeFileSync,mkdtempSync,rmSync,copyFileSync} from 'node:fs';
+import {tmpdir} from 'node:os';
+import {resolve,join} from 'node:path';
+import {pathToFileURL} from 'node:url';
+const dir=resolve('src/app/aervyx-localization');
+const rows=readFileSync(join(dir,'translations.tsv'),'utf8').trim().split(/\r?\n/).map(l=>l.split('\t'));
+assert(rows.length>=250);
+assert.equal(new Set(rows.map(r=>r[0])).size,rows.length);
+assert(rows.every(r=>r.length===6&&r.every(t=>t.trim())));
+const temp=mkdtempSync(join(tmpdir(),'aervyx-language-test-'));
+try{
+ copyFileSync(join(dir,'translations.generated.ts'),join(temp,'translations.generated.ts'));
+ writeFileSync(join(temp,'locale-core.ts'),readFileSync(join(dir,'locale-core.ts'),'utf8').replace("'./translations.generated'","'./translations.generated.ts'"));
+ const {translate,parsePreferences,LANGUAGES,DEFAULTS}=await import(pathToFileURL(join(temp,'locale-core.ts')).href);
+ assert.deepEqual(LANGUAGES.map(l=>l.id),['uk','en','pl','de','fr','es']);
+ for(const row of rows)for(const [i,l] of LANGUAGES.entries())assert.equal(translate(row[0],l.id),row[i],row[0]+' '+l.id);
+ assert.equal(translate('Неперекладений матеріал','en'),'Неперекладений матеріал');
+ assert.equal(translate('Помічник AeroNIX','pl'),'Asystent AERVYX');
+ assert.deepEqual(parsePreferences({language:'ru',textSize:'wrong',reduceMotion:'true'}),DEFAULTS);
+ assert.deepEqual(parsePreferences(JSON.parse(JSON.stringify({language:'pl',textSize:'extra',reduceMotion:true}))),{language:'pl',textSize:'extra',reduceMotion:true});
+ assert.deepEqual(parsePreferences(null),DEFAULTS);
+ const root=readFileSync('src/app/app.component.html','utf8');
+ const app=readFileSync('src/app/app.component.ts','utf8');
+ assert.equal((root.match(/<app-aervyx-language-picker>/g)||[]).length,1);
+ assert(root.includes("'Академія' | aervyxT")&&app.includes('AervyxLanguagePickerComponent')&&app.includes('AervyxTranslatePipe'));
+ const routes=readFileSync('src/app/app.routes.ts','utf8');
+ assert(routes.includes("path: 'settings'")&&routes.indexOf("path: 'settings'")<routes.indexOf("path: '**'"));
+ assert(JSON.parse(readFileSync('src/data/academy/aervyx-search-pages.json','utf8')).some(x=>x.path==='/settings'));
+ assert(readFileSync('src/styles.scss','utf8').includes('aervyx-localization/preferences.scss'));
+ const search=readFileSync('src/app/aervyx-search/search.component.ts','utf8');
+ assert(search.includes('this.uiPrefs.t(i.title)'));
+ console.log('OK: '+rows.length+' interface messages, six locales, Ukrainian fallback, preference validation, settings route, selector and search integration.');
+}finally{rmSync(temp,{recursive:true,force:true});}

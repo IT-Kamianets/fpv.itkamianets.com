@@ -1,0 +1,95 @@
+<!-- aervyx-locale-v1 -->
+<section class="security">
+ <header><a routerLink="/account">{{ '← Особистий кабінет' | aervyxT }}</a><h1>{{ 'Безпека акаунта' | aervyxT }}</h1></header>
+ @if(error()){<p class="alert" role="alert">{{error()}}</p>}
+ @if(notice()){<p class="notice" role="status">{{ (notice()) | aervyxT }}</p>}
+ @if(connection()==='loading'){<p role="status">{{ 'Підключення до сервера…' | aervyxT }}</p>}
+ @else if(connection()==='offline'){
+  <article><h2>{{ 'Сервер недоступний' | aervyxT }}</h2><p>{{ 'Відкрий академію через локальний сервер AERVYX, щоб керувати акаунтом.' | aervyxT }}</p><button type="button" (click)="load()">{{ 'Повторити' | aervyxT }}</button></article>
+ }@else if(user()){
+  @if(state();as s){
+   <article>
+    <h2>{{ 'Активні сеанси' | aervyxT }}</h2><p class="muted">Це входи в твій акаунт. Старі входи можуть не мати записаної дати створення.</p>
+    @for(item of s.sessions;track item.id){
+     <div class="session">
+      <div><strong>{{ (item.current?'Цей пристрій':'Інший сеанс') | aervyxT }}</strong>
+       <small>Вхід: {{item.created?(item.created|date:'dd.MM.yyyy HH:mm'):'не записано'}}</small>
+       <small>Дійсний до: {{item.expires|date:'dd.MM.yyyy HH:mm'}}</small>
+      </div>
+      <button type="button" [disabled]="busy()" (click)="revoke(item)">{{ 'Завершити' | aervyxT }}</button>
+     </div>
+    }@empty{<p>{{ 'Немає активних сеансів.' | aervyxT }}</p>}
+    <div class="actions">
+     <label class="check"><input type="checkbox" [checked]="confirmAll()" (change)="confirmAll.set($any($event.target).checked)"> Підтверджую вихід з усіх пристроїв, включно з поточним.</label>
+     <button type="button" [disabled]="busy()||!confirmAll()" (click)="logoutAll()">{{ 'Вийти з усіх пристроїв' | aervyxT }}</button>
+    </div>
+   </article>
+   <article>
+    <h2>{{ 'Змінити пароль' | aervyxT }}</h2>
+    <p class="muted">{{ 'Після зміни пароля всі сеанси та попередній резервний код будуть недійсними.' | aervyxT }}</p>
+    <form (submit)="changePassword($event)">
+     <label for="sec-current">{{ 'Поточний пароль' | aervyxT }}</label>
+     <input id="sec-current" type="password" autocomplete="current-password" required minlength="12" maxlength="128" [value]="current()" (input)="current.set($any($event.target).value)">
+     <label for="sec-new">{{ 'Новий пароль (12–128 символів)' | aervyxT }}</label>
+     <input id="sec-new" type="password" autocomplete="new-password" required minlength="12" maxlength="128" [value]="next()" (input)="next.set($any($event.target).value)">
+     <label for="sec-confirm">{{ 'Повтори новий пароль' | aervyxT }}</label>
+     <input id="sec-confirm" type="password" autocomplete="new-password" required minlength="12" maxlength="128" [value]="confirm()" (input)="confirm.set($any($event.target).value)">
+     <button class="primary" type="submit" [disabled]="busy()">{{ 'Змінити пароль' | aervyxT }}</button>
+    </form>
+   </article>
+   <article>
+    <h2>{{ 'Резервний код' | aervyxT }}</h2>
+    <p>{{s.recoveryEnabled?'Резервний код створено.':'Резервного коду ще немає.'}} Створи його заздалегідь, щоб відновити доступ, якщо забудеш пароль.</p>
+    <form (submit)="generateCode($event)">
+     <label for="sec-recovery-pwd">{{ 'Поточний пароль' | aervyxT }}</label>
+     <input id="sec-recovery-pwd" type="password" autocomplete="current-password" required minlength="12" maxlength="128" [value]="recoveryPassword()" (input)="recoveryPassword.set($any($event.target).value)">
+     <button type="submit" [disabled]="busy()">{{ (s.recoveryEnabled?'Замінити резервний код':'Створити резервний код') | aervyxT }}</button>
+    </form>
+    @if(code()){
+     <div class="secret"><p>Збережи цей код приватно. Він показується тільки зараз і використовується один раз.</p><code>{{code()}}</code><button type="button" (click)="code.set('')">{{ 'Приховати код' | aervyxT }}</button></div>
+    }
+   </article>
+  }
+  @if(user()?.role==='admin'){
+   <article>
+    <h2>{{ 'Стан сервера' | aervyxT }}</h2>
+    @if(server();as status){
+     <div class="stats">
+      <div><small>{{ 'Час роботи, хв' | aervyxT }}</small><strong>{{(status.uptimeSeconds/60).toFixed(1)}}</strong></div>
+      <div><small>{{ 'Активні сеанси' | aervyxT }}</small><strong>{{status.activeSessions}}</strong></div>
+      <div><small>{{ 'Резервні копії' | aervyxT }}</small><strong>{{status.backups.files.length}}</strong></div>
+     </div>
+     @if(status.backups.enabled){
+      <p>Автоматичне копіювання приблизно раз на 24 години, коли сервер запущено. Зберігаються останні 14 копій.</p>
+      <div class="actions"><button class="primary" type="button" [disabled]="busy()||status.backups.busy" (click)="createBackup()">{{ 'Створити копію зараз' | aervyxT }}</button><button type="button" [disabled]="busy()" (click)="refreshStatus()">{{ 'Оновити' | aervyxT }}</button></div>
+      <h3>{{ 'Останні копії' | aervyxT }}</h3>
+      @for(f of status.backups.files;track f.name){
+       <div class="file"><strong>{{f.created|date:'dd.MM.yyyy HH:mm'}}</strong><small>{{(f.bytes/1024).toFixed(0)}} КБ · {{f.name}}</small></div>
+      }@empty{<p class="muted">{{ 'Ще немає завершених копій.' | aervyxT }}</p>}
+      <p class="muted">Копії зберігаються локально, не завантажуються через сайт. Відновлення виконується власником ПК за інструкцією з архіву.</p>
+      <h3>{{ 'Журнал помилок' | aervyxT }}</h3>
+      @for(event of status.backups.errors;track $index){<p class="log">{{event.at|date:'dd.MM.yyyy HH:mm'}} · {{eventName(event.code)}}</p>}
+      @empty{<p class="muted">{{ 'Записів про помилки немає.' | aervyxT }}</p>}
+     }@else{<p>Резервне копіювання не налаштовано в цьому запуску.</p>}
+    }@else{<button type="button" [disabled]="busy()" (click)="refreshStatus()">{{ 'Завантажити стан' | aervyxT }}</button>}
+   </article>
+  }
+ }@else{
+  <article>
+   <h2>{{ 'Відновити доступ' | aervyxT }}</h2>
+   <p>Введи email і одноразовий резервний код, який ти створив раніше. Якщо ти не створював код, автоматичне відновлення наразі недоступне.</p>
+   <form (submit)="recover($event)">
+    <label for="rec-email">Email</label>
+    <input id="rec-email" type="email" autocomplete="email" maxlength="200" required [value]="recoveryEmail()" (input)="recoveryEmail.set($any($event.target).value)">
+    <label for="rec-code">{{ 'Резервний код (48 символів)' | aervyxT }}</label>
+    <input id="rec-code" autocomplete="off" spellcheck="false" type="password" maxlength="48" required [value]="recoveryInput()" (input)="recoveryInput.set($any($event.target).value)">
+    <label for="rec-pass">{{ 'Новий пароль (12–128 символів)' | aervyxT }}</label>
+    <input id="rec-pass" type="password" autocomplete="new-password" required minlength="12" maxlength="128" [value]="recoveryNext()" (input)="recoveryNext.set($any($event.target).value)">
+    <label for="rec-repeat">{{ 'Повтори новий пароль' | aervyxT }}</label>
+    <input id="rec-repeat" type="password" autocomplete="new-password" required minlength="12" maxlength="128" [value]="recoveryConfirm()" (input)="recoveryConfirm.set($any($event.target).value)">
+    <button class="primary" type="submit" [disabled]="busy()">{{ 'Відновити доступ' | aervyxT }}</button>
+   </form>
+   <p><a routerLink="/account">{{ 'Повернутися до входу →' | aervyxT }}</a></p>
+  </article>
+ }
+</section>

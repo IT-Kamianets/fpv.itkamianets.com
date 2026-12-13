@@ -1,0 +1,90 @@
+<!-- aervyx-locale-v1 -->
+<section class="space">
+ <header class="space-head">
+  <div><a routerLink="/menu" class="back">{{ '← Усі розділи' | aervyxT }}</a><h1>{{ (titles[section]) | aervyxT }}</h1></div>
+  <div class="connection" [class.online]="connected()==='online'">{{ (connected()==='checking'?'Підключення…':connected()==='online'?'Сервер підключено':'Сервер недоступний') | aervyxT }}</div>
+ </header>
+ <nav class="section-nav" [attr.aria-label]="'Особисті розділи' | aervyxT">
+  <a routerLink="/notes">{{'Мої конспекти'|aervyxT}}</a>
+  <a routerLink="/dashboard">{{'Моя панель'|aervyxT}}</a>
+  <a routerLink="/account" [class.active]="section==='account'">{{ 'Профіль' | aervyxT }}</a>
+  <a routerLink="/exam" [class.active]="section==='exam'">{{ 'Іспит' | aervyxT }}</a>
+  <a routerLink="/community" [class.active]="section==='community'">{{ 'Спільнота' | aervyxT }}</a>
+  <a routerLink="/security">{{ 'Безпека' | aervyxT }}</a>
+  @if(user()?.role==='admin'){<a routerLink="/admin" [class.active]="section==='admin'">{{ 'Адмін' | aervyxT }}</a>}
+ </nav>
+ @if(error()){<p class="alert" role="alert">{{error()}}</p>}
+ @if(message()){<p class="message" role="status">{{ (message()) | aervyxT }}</p>}
+ @if(connected()==='checking'){<p role="status">{{ 'Завантаження…' | aervyxT }}</p>}
+ @else if(connected()==='offline'){
+  <article class="panel">
+   <h2>{{ 'Підключення до сервера' | aervyxT }}</h2>
+   <p>Профілі, прогрес і публікації працюють на локальному сервері AERVYX. Сам GitHub Pages не зберігає акаунти.</p>
+   <button type="button" class="primary" (click)="refresh()">{{ 'Спробувати ще раз' | aervyxT }}</button>
+   <a routerLink="/">{{ 'Повернутися до відкритих уроків →' | aervyxT }}</a>
+  </article>
+ } @else {
+  @if(!user()){
+   <article class="panel auth">
+    <div class="mode-switch"><button type="button" [class.active]="mode()==='login'" (click)="mode.set('login')">{{ 'Увійти' | aervyxT }}</button><button type="button" [class.active]="mode()==='register'" (click)="mode.set('register')">{{ 'Реєстрація' | aervyxT }}</button></div>
+    <h2>{{ (mode()==='login'?'Вхід до академії':'Створи свій акаунт') | aervyxT }}</h2>
+    <form (submit)="auth($event)">
+     @if(mode()==='register'){<label for="display-name">{{ 'Імʼя для відображення' | aervyxT }}</label><input id="display-name" autocomplete="nickname" minlength="2" maxlength="40" required [value]="name()" (input)="name.set($any($event.target).value)">}
+     <label for="email">Email</label><input id="email" type="email" autocomplete="email" maxlength="200" required [value]="email()" (input)="email.set($any($event.target).value)">
+     <label for="password">{{ 'Пароль (щонайменше 12 символів)' | aervyxT }}</label><input id="password" type="password" [attr.autocomplete]="mode()==='register'?'new-password':'current-password'" minlength="12" maxlength="128" required [value]="password()" (input)="password.set($any($event.target).value)">
+     <button class="primary full" type="submit" [disabled]="busy()">{{ (mode()==='register'?'Створити акаунт':'Увійти') | aervyxT }}</button>
+    </form>
+    <p><a routerLink="/security">{{ 'Забув пароль? Відновити доступ →' | aervyxT }}</a></p>
+    <p class="muted">Профіль зберігається в локальній базі. Email не показується іншим користувачам.</p>
+   </article>
+  } @else {
+   @if(user();as u){
+    <div class="signed"><span>Увійшов як <strong>{{u.displayName}}</strong></span><button type="button" [disabled]="busy()" (click)="logout()">{{ 'Вийти' | aervyxT }}</button></div>
+   }
+   <app-aervyx-inbox></app-aervyx-inbox>
+   @if(section==='account' && dashboard();as d){
+    <article class="panel profile">
+     <div class="identity"><div class="avatar">{{d.user.displayName.slice(0,1).toUpperCase()}}</div><div><h2>{{d.user.displayName}}</h2><p class="accent">{{ 'Учасник AERVYX' | aervyxT }}</p></div></div>
+     <div class="stats"><div><span>{{ 'Матеріали' | aervyxT }}</span><strong>{{moduleCount()}}/{{d.modules.length}}</strong></div><div><span>{{ 'Іспит' | aervyxT }}</span><strong>{{d.passed.length}}/{{d.questions.length}}</strong></div><div><span>XP</span><strong>{{d.xp}}</strong></div></div>
+     <div class="progress-title"><span>{{ 'Прочитані матеріали' | aervyxT }}</span><strong>{{progress()}}%</strong></div>
+     <progress [value]="progress()" max="100"></progress>
+     <p class="muted">Рівень і XP відображають внутрішній теоретичний прогрес, не професійну кваліфікацію.</p>
+    </article>
+    <app-aervyx-profile-panel (displayNameChange)="profileNameChanged($event)"></app-aervyx-profile-panel>
+    <app-aervyx-learning-stats></app-aervyx-learning-stats>
+    <article class="panel"><div class="heading"><h2>{{ 'Мої матеріали' | aervyxT }}</h2><button type="button" [class.active]="onlyBookmarks()" (click)="onlyBookmarks.set(!onlyBookmarks())">{{ (onlyBookmarks()?'Усі':'Закладки') | aervyxT }}</button></div>
+     @for(m of visibleModules();track m.id){
+      <div class="module">
+       <div><h3>{{m.title}}</h3><p class="muted">{{m.description}}</p><a [routerLink]="m.url">Відкрити матеріал →</a></div>
+       <div class="module-actions"><button type="button" [class.active]="m.done" [disabled]="busy()" (click)="mark(m,'done')">{{ (m.done?'Прочитано ✓':'Позначити прочитаним') | aervyxT }}</button><button type="button" [class.active]="m.bookmarked" [disabled]="busy()" (click)="mark(m,'bookmarked')">{{ (m.bookmarked?'У закладках ★':'Додати у закладки') | aervyxT }}</button></div>
+      </div>
+     }@empty{<p class="muted">{{ 'Немає закладок.' | aervyxT }}</p>}
+    </article>
+   }
+   @if(section==='exam' && dashboard();as d){
+    <article class="panel"><h2>Теоретичний тест</h2><p>Правильна відповідь зараховується один раз і приносить 25 XP.</p><progress [value]="d.passed.length" [max]="d.questions.length"></progress><p class="accent">{{d.passed.length}} / {{d.questions.length}}</p></article>
+    @for(q of d.questions;track q.id;let i=$index){<article class="panel question"><h3>{{i+1}}. {{q.title}} @if(d.passed.includes(q.id)){<span class="accent">✓</span>}</h3>
+     @for(option of q.options;track $index;let k=$index){<button type="button" class="option" [class.active]="choice()[q.id]===k" (click)="select(q.id,k)" [attr.aria-pressed]="choice()[q.id]===k">{{option}}</button>}
+     <button type="button" class="primary" (click)="answer(q.id)" [disabled]="busy()||choice()[q.id]===undefined">Перевірити</button>
+     @if(feedback()[q.id];as f){<p [class.message]="f.correct" [class.alert]="!f.correct" role="status">{{ (f.correct?'Правильно!':'Спробуй ще раз.') | aervyxT }} {{f.explanation}}</p>}
+    </article>}
+   }
+   @if(section==='community'){
+    <app-aervyx-draft-editor (submitted)="onDraftSubmitted()"></app-aervyx-draft-editor>
+    <article class="panel"><h2>Мої пропозиції</h2>@for(a of myArticles();track a.id){<div class="module"><div><strong>{{a.title}}</strong><p class="muted">{{label(a.status)}} @if(a.review){ · {{a.review}}}</p></div></div>}@empty{<p class="muted">Немає пропозицій.</p>}</article>
+   }
+   @if(section==='admin'){
+    @if(user()?.role==='admin'){
+     <app-aervyx-admin-console></app-aervyx-admin-console>
+     <article class="panel"><h2>Черга на модерацію</h2><p class="muted">Перевіряй походження матеріалу, право публікації, достовірність, приватність і безпечність. Схвалення одразу робить його видимим у спільноті.</p></article>
+     @for(a of pending();track a.id){<article class="panel"><h2>{{a.title}}</h2><p class="muted">Автор: {{a.author}}</p><p class="article-body">{{a.body}}</p><p class="muted">Джерело: {{a.source||'Не зазначено'}}</p>
+      <label [for]="'review-'+a.id">{{ 'Коментар' | aervyxT }}</label><textarea rows="2" maxlength="500" [id]="'review-'+a.id" [value]="reviews()[a.id]||''" (input)="setReview(a.id,$any($event.target).value)"></textarea>
+      <label class="check"><input type="checkbox" [checked]="confirmed()[a.id]||false" (change)="confirm(a.id,$any($event.target).checked)"> Перевірено: права, джерела, достовірність, приватність і безпечний зміст.</label>
+      <div class="actions"><button type="button" class="primary" [disabled]="busy()||!confirmed()[a.id]" (click)="review(a.id,'approved')">{{ 'Опублікувати' | aervyxT }}</button><button type="button" [disabled]="busy()" (click)="review(a.id,'rejected')">{{ 'Відхилити' | aervyxT }}</button></div>
+     </article>}@empty{<article class="panel"><p>На перевірці немає матеріалів.</p></article>}
+    }@else{<article class="panel"><h2>{{ 'Доступ обмежено' | aervyxT }}</h2><p>Цей розділ доступний лише адміністратору, призначеному на сервері.</p></article>}
+   }
+  }
+  @if(section==='community'){<article class="panel"><h2>{{ 'Опубліковані матеріали' | aervyxT }}</h2>@for(a of articles();track a.id){<article class="published"><h3>{{a.title}}</h3><p class="muted">Автор: {{a.author}}</p><p class="article-body">{{a.body}}</p>@if(a.source){<p class="muted">Джерело: {{a.source}}</p>}</article>}@empty{<p class="muted">Поки що немає підтверджених матеріалів.</p>}</article>}
+ }
+</section>

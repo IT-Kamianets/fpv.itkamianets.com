@@ -41,7 +41,7 @@ internal static class Launcher
         catch (Exception ex)
         {
             MessageBox.Show("Cannot open the website: " + ex.Message,
-                "AERONIX", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                "AERVYX", MessageBoxButtons.OK, MessageBoxIcon.Error);
         }
     }
 }

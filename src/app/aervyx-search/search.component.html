@@ -1,0 +1,41 @@
+<!-- aervyx-locale-v1 -->
+<section class="search-page">
+ <header><a routerLink="/menu" class="back">{{ '← Усі розділи' | aervyxT }}</a><h1>{{ 'Пошук та бібліотека' | aervyxT }}</h1><p>{{ 'Знайди потрібну сторінку чи урок за назвою та збережи в обране.' | aervyxT }}</p></header>
+ <nav [attr.aria-label]="'Режим перегляду' | aervyxT">
+  <button type="button" [class.active]="view()==='search'" [attr.aria-pressed]="view()==='search'" (click)="setView('search')">{{ 'Пошук' | aervyxT }}</button>
+  <button type="button" [class.active]="view()==='saved'" [attr.aria-pressed]="view()==='saved'" (click)="setView('saved')">☆ {{ 'Обране' | aervyxT }} ({{favorites().size}})</button>
+ </nav>
+ <div class="search-input"><label class="visually-hidden" for="global-search">{{ 'Пошук за назвою' | aervyxT }}</label>
+  <input id="global-search" type="search" [placeholder]="'Введи назву уроку або розділу' | aervyxT" autocomplete="off" maxlength="120" [value]="query()" (input)="setQuery($any($event.target).value)">
+  @if(query()){<button [attr.aria-label]="'Очистити пошук' | aervyxT" type="button" (click)="clear()">×</button>}
+ </div>
+ <div class="filters">
+  <button type="button" [class.active]="kind()==='all'" (click)="setKind('all')">{{ 'Усі' | aervyxT }}</button>
+  <button type="button" [class.active]="kind()==='page'" (click)="setKind('page')">{{ 'Сторінки' | aervyxT }}</button>
+  <button type="button" [class.active]="kind()==='lesson'" (click)="setKind('lesson')">{{ 'Уроки' | aervyxT }}</button>
+ </div>
+ @if(indexError()){<p class="alert" role="alert">{{indexError()}} <button type="button" [disabled]="loading()" (click)="loadIndex()">{{ 'Оновити' | aervyxT }}</button></p>}
+ @if(saveError()){<p class="alert" role="alert">{{saveError()}}</p>}
+ @if(notice()){<p class="notice" role="status">{{ (notice()) | aervyxT }}</p>}
+ @if(!loadingSaved()&&accountState()!=='online'){
+  <div class="info">
+   @if(accountState()==='guest'){<p><a routerLink="/account">Увійди в акаунт</a>, щоб зберігати сторінки та уроки.</p>}
+   @else{<p>{{ 'Сервер акаунтів недоступний. Пошук працює незалежно від нього.' | aervyxT }}</p><button type="button" (click)="loadSaved()">{{ 'Перепідключити' | aervyxT }}</button>}
+  </div>
+ }
+ @if(view()==='saved'&&loadingSaved()){<p role="status">{{ 'Завантажуємо обране…' | aervyxT }}</p>}
+ @else{
+  <p class="count">{{ 'Знайдено:' | aervyxT }} {{matches().length}} @if(loading()){· каталог ще завантажується…}</p>
+  <div class="results">
+   @for(i of shown();track i.id){
+    <article class="result">
+     <a [routerLink]="[i.path]" [queryParams]="params(i)" class="result-link"><small>{{ (i.kind==='lesson'?'Урок':'Сторінка') | aervyxT }} · {{ (i.subtitle) | aervyxT }}</small><strong>{{ (i.title) | aervyxT }}</strong><span>{{ 'Відкрити →' | aervyxT }}</span></a>
+     @if(canSave(i)){<button type="button" class="star" [class.active]="favorites().has(i.id)" [attr.aria-label]="(favorites().has(i.id)?'Видалити з обраного: ':'Додати в обране: ')+i.title" [attr.aria-pressed]="favorites().has(i.id)" [disabled]="busy()" (click)="toggle(i)">{{favorites().has(i.id)?'★':'☆'}}</button>}
+    </article>
+   }@empty{
+    @if(!loading()){<div class="info"><p>{{ (view()==='saved'?'Немає збережених записів за цим фільтром.':'Нічого не знайдено. Спробуй інший запит.') | aervyxT }}</p></div>}
+   }
+  </div>
+  @if(shown().length<matches().length){<button class="more" type="button" (click)="limit.set(limit()+30)">{{ 'Показати ще' | aervyxT }}</button>}
+ }
+</section>

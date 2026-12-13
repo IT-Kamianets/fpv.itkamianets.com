@@ -1,0 +1,62 @@
+<!-- aervyx-locale-v1 -->
+<div class="profile-extension">
+ @if(error()){<p class="error" role="alert">{{error()}}</p>}
+ @if(message()){<p class="success" role="status">{{ (message()) | aervyxT }}</p>}
+ @if(loading()){<p role="status">Завантажуємо дані профілю…</p>}
+ @else if(data();as p){
+  <section class="card">
+   <div class="identity">
+    <div class="avatar" [attr.data-color]="p.profile.avatar">{{p.profile.displayName.slice(0,1).toUpperCase()}}</div>
+    <div><h2>{{ 'Налаштування профілю' | aervyxT }}</h2><p class="muted">Учасник з {{p.profile.created | date:'dd.MM.yyyy'}}</p></div>
+    @if(!editing()){<button class="edit" type="button" (click)="begin()">{{ 'Редагувати' | aervyxT }}</button>}
+   </div>
+   @if(editing()){
+    <form (submit)="save($event)">
+     <label for="aervyx-profile-name">{{ 'Ім\'я / нікнейм' | aervyxT }}</label>
+     <input id="aervyx-profile-name" minlength="2" maxlength="40" required [value]="name()" (input)="name.set($any($event.target).value)">
+     <fieldset><legend>{{ 'Колір аватарки' | aervyxT }}</legend><div class="colors">
+      @for(c of colors;track c.id){<button type="button" [attr.data-color]="c.id" [attr.aria-pressed]="color()===c.id" [class.selected]="color()===c.id" (click)="color.set(c.id)">{{c.label}}</button>}
+     </div></fieldset>
+     <div class="actions"><button type="submit" class="primary" [disabled]="busy()">{{ 'Зберегти' | aervyxT }}</button><button type="button" [disabled]="busy()" (click)="editing.set(false)">{{ 'Скасувати' | aervyxT }}</button></div>
+    </form>
+   }
+  </section>
+  <section class="card">
+   <h2>{{ 'Мій навчальний прогрес' | aervyxT }}</h2>
+   @if(!p.available){<p class="muted">Каталог уроків не завантажився на сервері. Перевір збірку сайту.</p><button type="button" (click)="load()">{{ 'Оновити' | aervyxT }}</button>}
+   @else{
+    <div class="stats"><div><small>{{ 'Прочитано' | aervyxT }}</small><strong>{{done()}} / {{total()}}</strong></div><div><small>{{ 'Загальний прогрес' | aervyxT }}</small><strong>{{percent()}}%</strong></div><div><small>{{ 'Закладки' | aervyxT }}</small><strong>{{bookmarks()}}</strong></div></div>
+    <progress [value]="percent()" max="100" aria-label="Відсоток прочитаних уроків"></progress>
+    <p class="muted">Позначки зберігаються в акаунті. Це самооцінка читання, а не оцінка практичних навичок.</p>
+    @if(p.last;as last){<a class="continue" [routerLink]="['/']" [queryParams]="{course:last.courseId,lesson:last.lessonId}">Повернутися до уроку: {{last.title}} →</a>}
+    @else{<a routerLink="/">{{ 'Відкрити академію →' | aervyxT }}</a>}
+   }
+  </section>
+  @if(p.available){
+   <section class="card">
+    <h2>{{ 'Моя бібліотека' | aervyxT }}</h2>
+    <p><a routerLink="/search" [queryParams]="{view:'saved'}">{{ 'Відкрити всі обрані сторінки й уроки →' | aervyxT }}</a></p>
+    <input [attr.aria-label]="'Знайти урок' | aervyxT" [placeholder]="'Знайти урок або модуль' | aervyxT" [value]="query()" (input)="query.set($any($event.target).value)">
+    <div class="filters" aria-label="Фільтр уроків">
+      <button type="button" [class.selected]="filter()==='all'" (click)="filter.set('all')">{{ 'Усі' | aervyxT }} ({{total()}})</button>
+      <button type="button" [class.selected]="filter()==='done'" (click)="filter.set('done')">Прочитані ({{done()}})</button>
+      <button type="button" [class.selected]="filter()==='bookmarked'" (click)="filter.set('bookmarked')">{{ 'Закладки' | aervyxT }} ({{bookmarks()}})</button>
+    </div>
+    <div class="lesson-list">
+     @for(l of shown();track l.courseId+':'+l.lessonId){
+      <a class="lesson" [routerLink]="['/']" [queryParams]="{course:l.courseId,lesson:l.lessonId}">
+       <span><small>{{l.courseTitle}}</small><strong>{{l.title}}</strong></span>
+       <span class="marks">@if(l.done){<span [title]="'Прочитано' | aervyxT">✓</span>} @if(l.bookmarked){<span title="Закладка">★</span>} →</span>
+      </a>
+     }@empty{<p class="muted">{{ 'Нічого не знайдено.' | aervyxT }}</p>}
+    </div>
+   </section>
+  }
+  <section class="card">
+   <h2>{{ 'Остання активність' | aervyxT }}</h2>
+   @for(a of p.history;track a.id){
+    <div class="history"><div><strong>{{activityLabel(a.kind)}}</strong>@if(a.title){<small>{{a.title}}</small>}</div><time>{{a.at | date:'dd.MM.yyyy HH:mm'}}</time></div>
+   }@empty{<p class="muted">Тут з'являться твої нові позначки та зміни профілю.</p>}
+  </section>
+ }@else{<button (click)="load()" type="button">{{ 'Спробувати ще раз' | aervyxT }}</button>}
+</div>

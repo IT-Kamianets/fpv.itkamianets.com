@@ -2,7 +2,7 @@ import type { CapacitorConfig } from '@capacitor/cli';
 
 const config: CapacitorConfig = {
   appId: 'com.itkamianets.fpv',
-  appName: 'FPV Academy UA',
+  appName: 'AERVYX',
   webDir: 'dist/app/browser'
 };
 

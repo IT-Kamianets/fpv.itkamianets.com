@@ -1,0 +1,52 @@
+<!-- aervyx-locale-v1 -->
+<section class="learning">
+ @if(loading()){<p role="status">Завантажуємо статистику…</p>}
+ @else if(data();as s){
+  <article class="panel level">
+   <div class="level-top"><div><p class="kicker">РІВЕНЬ {{s.level.number}}</p><h2>{{s.level.name}}</h2><p class="muted">{{s.xp}} XP · {{s.right}} / {{s.questions}} правильних відповідей</p></div><div class="level-icon" aria-hidden="true">{{s.level.number}}</div></div>
+   <progress [value]="levelPercent()" max="100" [attr.aria-label]="'Прогрес рівня' | aervyxT"></progress>
+   @if(s.level.next!==null){<p>До рівня «{{s.level.nextName}}» потрібно ще <strong>{{s.level.next-s.xp}} XP</strong>.</p>}
+   @else{<p>Ти досяг максимального рівня поточної системи.</p>}
+   <a routerLink="/exam">{{ 'Продовжити теоретичний тест →' | aervyxT }}</a>
+   <small>25 XP за кожну першу правильну відповідь. Позначки читання та закладки не додають XP. Рівень — внутрішня ігрова оцінка.</small>
+  </article>
+  <article class="panel">
+   <div class="heading"><h2>{{ 'Досягнення' | aervyxT }}</h2><strong class="count">{{earned()}} / {{s.awards.length}}</strong></div>
+   <div class="filters" aria-label="Показати досягнення">
+    <button type="button" (click)="filter.set('all')" [class.selected]="filter()==='all'" [attr.aria-pressed]="filter()==='all'">{{ 'Усі' | aervyxT }}</button>
+    <button type="button" (click)="filter.set('earned')" [class.selected]="filter()==='earned'" [attr.aria-pressed]="filter()==='earned'">{{ 'Отримані' | aervyxT }}</button>
+    <button type="button" (click)="filter.set('locked')" [class.selected]="filter()==='locked'" [attr.aria-pressed]="filter()==='locked'">{{ 'Заблоковані' | aervyxT }}</button>
+   </div>
+   <div class="award-grid">
+    @for(a of shown();track a.id){
+     <div class="award" [class.earned]="a.earnedAt!==null">
+      <span class="award-icon" aria-hidden="true">{{glyph(a)}}</span>
+      <div><h3>{{a.name}}</h3><small>{{a.description}}</small>
+       @if(a.earnedAt!==null){<p class="earned-text">✓ Отримано {{a.earnedAt | date:'dd.MM.yyyy'}}</p>}
+       @else if(a.available && a.goal>0){<progress [value]="a.current>a.goal?a.goal:a.current" [max]="a.goal" [attr.aria-label]="a.description"></progress><small>{{a.current>a.goal?a.goal:a.current}} / {{a.goal}}</small>}
+       @else{<small>Каталог ще недоступний</small>}
+      </div>
+     </div>
+    }@empty{<p class="muted">Немає досягнень у цьому фільтрі.</p>}
+   </div>
+  </article>
+  <article class="panel">
+   <div class="heading"><h2>{{ 'Активність за 7 днів' | aervyxT }}</h2><strong class="count">{{s.activeDays}} / 7 днів</strong></div>
+   <div class="chart" role="img" aria-label="Кількість унікальних навчальних дій по днях">
+    @for(d of s.days;track d.date){
+     <div class="day" [attr.title]="d.date+': уроки '+d.read+', закладки '+d.bookmarks+', відповіді '+d.quiz">
+      <strong>{{total(d)}}</strong>
+      <div class="bar-track"><div class="bar-fill" [style.height.%]="total(d)*100/maxDaily()"></div></div>
+      <small>{{d.date.slice(8,10)}}.{{d.date.slice(5,7)}}</small>
+     </div>
+    }
+   </div>
+   <details><summary>{{ 'Детальні дані' | aervyxT }}</summary>
+    <table><thead><tr><th>{{ 'Дата' | aervyxT }}</th><th>{{ 'Уроки' | aervyxT }}</th><th>Закл.</th><th>{{ 'Тест' | aervyxT }}</th></tr></thead><tbody>
+     @for(d of s.days;track d.date){<tr><td>{{d.date.slice(8,10)}}.{{d.date.slice(5,7)}}</td><td>{{d.read}}</td><td>{{d.bookmarks}}</td><td>{{d.quiz}}</td></tr>}
+    </tbody></table>
+   </details>
+   <small>Дні за UTC. Повторна позначка того самого уроку в той самий день не множить активність. Старі відповіді без дати не потрапляють у графік.</small>
+  </article>
+ }@else{<p class="error" role="alert">{{error()}}</p><button type="button" (click)="load()">Спробувати ще</button>}
+</section>

@@ -1,277 +1,197 @@
-// Photo metadata is independent of course JSON. All images are locally bundled.
+// Central audited image registry. No unreviewed image can become a catalog photo.
 export interface AcademyPhoto {
-  file: string;
-  alt: string;
-  credit: string;
-  license: string;
-  licenseUrl: string;
-  source: string;
-  originalTitle: string;
-  kind: 'photo' | 'diagram';
+  file: string; alt: string; credit: string; license: string; licenseUrl: string;
+  source: string; originalTitle: string; kind: 'photo' | 'diagram';
+  changes?: string; origin?: 'commons' | 'user';
 }
+export const PHOTO_BASE = 'data/academy/verified-photos/';
 export const ACADEMY_PHOTOS: Readonly<Record<string, AcademyPhoto>> = {
   "frame": {
-    "file": "frame.png",
-    "alt": "Рама (зображення з наданого архіву).",
-    "credit": "Надано користувачем; авторство не встановлено",
-    "license": "Ліцензія не вказана",
-    "licenseUrl": "",
-    "source": "",
-    "originalTitle": "{DDD5DF50-8379-40F5-BE44-1AA6842489DB}.png",
-    "kind": "photo"
-  },
-  "electricity": {
-    "file": "electricity.png",
-    "alt": "Вимірювальний прилад (зображення з наданого архіву).",
-    "credit": "Надано користувачем; авторство не встановлено",
-    "license": "Ліцензія не вказана",
-    "licenseUrl": "",
-    "source": "",
-    "originalTitle": "{EA7C4B0B-28D4-41B5-A7EA-A73024E5E04E}.png",
-    "kind": "photo"
+    "file": "frame.jpg",
+    "alt": "Відкрита карбонова рама, видима у складі моделі квадрокоптера. На фото не окрема гола рама.",
+    "credit": "Lucasbosch",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+    "source": "https://commons.wikimedia.org/wiki/File:XLabs_Shrike_V2_200_mm_quadcopter_frame_with_components.jpg",
+    "originalTitle": "XLabs Shrike V2 200 mm quadcopter frame with components.jpg",
+    "kind": "photo",
+    "changes": "Зменшено для сайту",
+    "origin": "commons"
   },
   "motor": {
     "file": "motor.jpg",
-    "alt": "Електродвигуни (зображення з наданого архіву).",
-    "credit": "Надано користувачем; авторство не встановлено",
-    "license": "Ліцензія не вказана",
-    "licenseUrl": "",
-    "source": "",
-    "originalTitle": "5211191912138746552_119.jpg",
-    "kind": "photo"
-  },
-  "antenna": {
-    "file": "antenna.jpg",
-    "alt": "Антена (зображення з наданого архіву).",
-    "credit": "Надано користувачем; авторство не встановлено",
-    "license": "Ліцензія не вказана",
-    "licenseUrl": "",
-    "source": "",
-    "originalTitle": "5224183011388106956_121.jpg",
-    "kind": "photo"
-  },
-  "display": {
-    "file": "display.jpg",
-    "alt": "Окуляри (зображення з наданого архіву).",
-    "credit": "Надано користувачем; авторство не встановлено",
-    "license": "Ліцензія не вказана",
-    "licenseUrl": "",
-    "source": "",
-    "originalTitle": "5235553688196162536_121.jpg",
-    "kind": "photo"
-  },
-  "camera": {
-    "file": "camera.jpg",
-    "alt": "Камера (зображення з наданого архіву).",
-    "credit": "Надано користувачем; авторство не встановлено",
-    "license": "Ліцензія не вказана",
-    "licenseUrl": "",
-    "source": "",
-    "originalTitle": "5242619841405985411_120.jpg",
-    "kind": "photo"
-  },
-  "remote": {
-    "file": "remote.jpg",
-    "alt": "Пульт (зображення з наданого архіву).",
-    "credit": "Надано користувачем; авторство не встановлено",
-    "license": "Ліцензія не вказана",
-    "licenseUrl": "",
-    "source": "",
-    "originalTitle": "5321248258665421323_119.jpg",
-    "kind": "photo"
-  },
-  "battery": {
-    "file": "battery.jpg",
-    "alt": "Акумулятори (зображення з наданого архіву).",
-    "credit": "Надано користувачем; авторство не встановлено",
-    "license": "Ліцензія не вказана",
-    "licenseUrl": "",
-    "source": "",
-    "originalTitle": "5417996846593942084_121.jpg",
-    "kind": "photo"
+    "alt": "Безщітковий електромотор з зовнішнім ротором (outrunner); демонстраційний приклад.",
+    "credit": "1sfoerster",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Outrunner.jpg",
+    "originalTitle": "Outrunner.jpg",
+    "kind": "photo",
+    "changes": "Обрізано та зменшено",
+    "origin": "commons"
   },
   "props": {
     "file": "props.jpg",
-    "alt": "Пропелери (зображення з наданого архіву).",
-    "credit": "Надано користувачем; авторство не встановлено",
-    "license": "Ліцензія не вказана",
-    "licenseUrl": "",
-    "source": "",
-    "originalTitle": "5425121033401868329_121.jpg",
-    "kind": "photo"
-  },
-  "pairing": {
-    "file": "illustration-pairing.svg",
-    "alt": "Умовна ілюстрація: Що означає сполучення",
-    "credit": "Навчальна ілюстрація з попередньої версії",
-    "license": "",
-    "licenseUrl": "",
-    "source": "",
-    "originalTitle": "pairing.svg",
-    "kind": "diagram"
-  },
-  "signal": {
-    "file": "illustration-signal.svg",
-    "alt": "Умовна ілюстрація: Шлях інформації",
-    "credit": "Навчальна ілюстрація з попередньої версії",
-    "license": "",
-    "licenseUrl": "",
-    "source": "",
-    "originalTitle": "signal.svg",
-    "kind": "diagram"
-  },
-  "video-view": {
-    "file": "illustration-video-view.svg",
-    "alt": "Умовна ілюстрація: Відео на екрані",
-    "credit": "Навчальна ілюстрація з попередньої версії",
-    "license": "",
-    "licenseUrl": "",
-    "source": "",
-    "originalTitle": "video-view.svg",
-    "kind": "diagram"
-  },
-  "labels": {
-    "file": "illustration-labels.svg",
-    "alt": "Умовна ілюстрація: Виробник, модель і документація",
-    "credit": "Навчальна ілюстрація з попередньої версії",
-    "license": "",
-    "licenseUrl": "",
-    "source": "",
-    "originalTitle": "labels.svg",
-    "kind": "diagram"
-  },
-  "solder": {
-    "file": "illustration-solder.svg",
-    "alt": "Умовна ілюстрація: Що таке паяння",
-    "credit": "Навчальна ілюстрація з попередньої версії",
-    "license": "",
-    "licenseUrl": "",
-    "source": "",
-    "originalTitle": "solder.svg",
-    "kind": "diagram"
-  },
-  "defects": {
-    "file": "illustration-defects.svg",
-    "alt": "Умовна ілюстрація: Типові ознаки дефектів",
-    "credit": "Навчальна ілюстрація з попередньої версії",
-    "license": "",
-    "licenseUrl": "",
-    "source": "",
-    "originalTitle": "defects.svg",
-    "kind": "diagram"
-  },
-  "workshop": {
-    "file": "illustration-workshop.svg",
-    "alt": "Умовна ілюстрація: Організація навчального місця",
-    "credit": "Навчальна ілюстрація з попередньої версії",
-    "license": "",
-    "licenseUrl": "",
-    "source": "",
-    "originalTitle": "workshop.svg",
-    "kind": "diagram"
-  },
-  "virtual": {
-    "file": "illustration-virtual.svg",
-    "alt": "Умовна ілюстрація: Практична вправа без живлення",
-    "credit": "Навчальна ілюстрація з попередньої версії",
-    "license": "",
-    "licenseUrl": "",
-    "source": "",
-    "originalTitle": "virtual.svg",
-    "kind": "diagram"
+    "alt": "Дволопатевий пропелер квадрокоптера, вид зверху. На фото також видно частину кріплення.",
+    "credit": "Ali.yusuf7",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Propeller_of_a_Quadcopter_-_Top_view.JPG",
+    "originalTitle": "Propeller of a Quadcopter - Top view.JPG",
+    "kind": "photo",
+    "changes": "Зменшено для сайту",
+    "origin": "commons"
   },
   "fc": {
-    "file": "illustration-fc.svg",
-    "alt": "Умовна ілюстрація: Польотний контролер",
-    "credit": "Навчальна ілюстрація з попередньої версії",
-    "license": "",
+    "file": "fc.jpg",
+    "alt": "Плата польотного контролера: передня та зворотна сторони. Це одна плата, а не дві різні моделі.",
+    "credit": "Lucasbosch",
+    "license": "Public domain",
     "licenseUrl": "",
-    "source": "",
-    "originalTitle": "fc.svg",
-    "kind": "diagram"
+    "source": "https://commons.wikimedia.org/wiki/File:AbuseMark_AfroFlight_Naze_32_Flight_Controller_rev5_white.jpg",
+    "originalTitle": "AbuseMark AfroFlight Naze 32 Flight Controller rev5 white.jpg",
+    "kind": "photo",
+    "changes": "Зменшено для сайту",
+    "origin": "commons"
   },
   "esc": {
-    "file": "illustration-esc.svg",
-    "alt": "Умовна ілюстрація: Регулятор двигуна",
-    "credit": "Навчальна ілюстрація з попередньої версії",
-    "license": "",
-    "licenseUrl": "",
-    "source": "",
-    "originalTitle": "esc.svg",
-    "kind": "diagram"
+    "file": "esc.jpg",
+    "alt": "Окремі електронні регулятори обертів безщіткових моторів квадрокоптера. Приклад зовнішнього вигляду, не підбір електроніки.",
+    "credit": "Unknownlfcg",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:1-Pcs-BLHeli-12A-Brushless-High-Speed-ESC-OneShot125-2-4S-For-FPV-Quadcopter-Mini-Quadcopter(1).jpg",
+    "originalTitle": "1-Pcs-BLHeli-12A-Brushless-High-Speed-ESC-OneShot125-2-4S-For-FPV-Quadcopter-Mini-Quadcopter(1).jpg",
+    "kind": "photo",
+    "changes": "Зменшено для сайту",
+    "origin": "commons"
   },
-  "sensors": {
-    "file": "illustration-sensors.svg",
-    "alt": "Умовна ілюстрація: Датчики й координати",
-    "credit": "Навчальна ілюстрація з попередньої версії",
-    "license": "",
-    "licenseUrl": "",
-    "source": "",
-    "originalTitle": "sensors.svg",
-    "kind": "diagram"
+  "battery": {
+    "file": "battery.jpg",
+    "alt": "Заводський літій-полімерний акумулятор цивільного квадрокоптера Parrot AR.Drone.",
+    "credit": "Rhorton4549",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+    "source": "https://commons.wikimedia.org/wiki/File:AR_Drone_Battery_Top.jpg",
+    "originalTitle": "AR Drone Battery Top.jpg",
+    "kind": "photo",
+    "changes": "Зменшено для сайту",
+    "origin": "commons"
   },
-  "vtx": {
-    "file": "illustration-vtx.svg",
-    "alt": "Умовна ілюстрація: Відеопередавач і відеоприймач",
-    "credit": "Навчальна ілюстрація з попередньої версії",
-    "license": "",
-    "licenseUrl": "",
-    "source": "",
-    "originalTitle": "vtx.svg",
-    "kind": "diagram"
+  "display": {
+    "file": "display.jpg",
+    "alt": "FPV-окуляри DJI. Це пристрій відображення, а не окремий модуль VRX.",
+    "credit": "SimonWaldherr",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:DJI_Goggles.jpg",
+    "originalTitle": "DJI Goggles.jpg",
+    "kind": "photo",
+    "changes": "Зменшено для сайту",
+    "origin": "commons"
   },
   "rx": {
-    "file": "illustration-rx.svg",
-    "alt": "Умовна ілюстрація: Приймач команд",
-    "credit": "Навчальна ілюстрація з попередньої версії",
-    "license": "",
-    "licenseUrl": "",
-    "source": "",
-    "originalTitle": "rx.svg",
-    "kind": "diagram"
+    "file": "rx.jpg",
+    "alt": "Приймач радіокерованої моделі Futaba, не побутове радіо.",
+    "credit": "Daniel van den Ouden",
+    "license": "CC BY 2.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Futaba_receiver.jpg",
+    "originalTitle": "Futaba receiver.jpg",
+    "kind": "photo",
+    "changes": "Зменшено для сайту",
+    "origin": "commons"
   },
   "charger": {
-    "file": "illustration-charger.svg",
-    "alt": "Умовна ілюстрація: Зарядний пристрій",
-    "credit": "Навчальна ілюстрація з попередньої версії",
-    "license": "",
-    "licenseUrl": "",
-    "source": "",
-    "originalTitle": "charger.svg",
-    "kind": "diagram"
+    "file": "charger.jpg",
+    "alt": "Зарядний пристрій для LiPo-пакетів радіокерованих моделей.",
+    "credit": "SokilFPV",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:ToolkitRC_M8S_LiPo_battery_charger.jpg",
+    "originalTitle": "ToolkitRC M8S LiPo battery charger.jpg",
+    "kind": "photo",
+    "changes": "Зменшено для сайту",
+    "origin": "commons"
   },
-  "connectors": {
-    "file": "illustration-connectors.svg",
-    "alt": "Умовна ілюстрація: Роз'єми та корпуси",
-    "credit": "Навчальна ілюстрація з попередньої версії",
-    "license": "",
-    "licenseUrl": "",
-    "source": "",
-    "originalTitle": "connectors.svg",
-    "kind": "diagram"
+  "sensors": {
+    "file": "sensors.jpg",
+    "alt": "Приклад GPS-модуля навчальної електроніки; не спеціалізована плата конкретного дрона.",
+    "credit": "oomlout",
+    "license": "CC BY-SA 2.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Adafruit_GPS_Module_Breakout.jpg",
+    "originalTitle": "Adafruit GPS Module Breakout.jpg",
+    "kind": "photo",
+    "changes": "Зменшено для сайту",
+    "origin": "commons"
   },
-  "hexacopter": {
-    "file": "illustration-aircraft-types.svg",
-    "alt": "Умовна ілюстрація різновидів апаратів",
-    "credit": "Навчальна ілюстрація з попередньої версії",
-    "license": "",
-    "licenseUrl": "",
-    "source": "",
-    "originalTitle": "aircraft-types.svg",
-    "kind": "diagram"
+  "defects": {
+    "file": "defects.jpg",
+    "alt": "Пошкоджений каркас квадрокоптера: приклад механічного дефекту.",
+    "credit": "Ramiseif7",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Broken_Quadcopter_frame.jpg",
+    "originalTitle": "Broken Quadcopter frame.jpg",
+    "kind": "photo",
+    "changes": "Зменшено для сайту",
+    "origin": "commons"
   },
-  "fixed-wing": {
-    "file": "illustration-aircraft-types.svg",
-    "alt": "Умовна ілюстрація різновидів апаратів",
-    "credit": "Навчальна ілюстрація з попередньої версії",
-    "license": "",
-    "licenseUrl": "",
-    "source": "",
-    "originalTitle": "aircraft-types.svg",
-    "kind": "diagram"
+  "camera": {
+    "file": "camera.jpg",
+    "alt": "Окрема FPV-камера RunCam Eagle з кронштейном. Це не USB-вебкамера.",
+    "credit": "Lucasbosch",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Runcam_Eagle_black_FPV_camera_with_bracket.jpg",
+    "originalTitle": "Runcam Eagle black FPV camera with bracket.jpg",
+    "kind": "photo",
+    "changes": "Зменшено для сайту",
+    "origin": "commons"
+  },
+  "antenna": {
+    "file": "antenna.jpg",
+    "alt": "Відеоантена FPV типу cloverleaf. На фото саме антена, а не інший радіопристрій.",
+    "credit": "Lucasbosch",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+    "source": "https://commons.wikimedia.org/wiki/File:5.8_GHz_cloverleaf_antenna_with_SMA_connector.jpg",
+    "originalTitle": "5.8 GHz cloverleaf antenna with SMA connector.jpg",
+    "kind": "photo",
+    "changes": "Зменшено для сайту",
+    "origin": "commons"
+  },
+  "remote": {
+    "file": "remote.jpg",
+    "alt": "Компактна двостикова апаратура керування цивільними мікроквадрокоптерами.",
+    "credit": "SokilFPV",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:BetaFPV_LiteRadio_2.jpg",
+    "originalTitle": "BetaFPV LiteRadio 2.jpg",
+    "kind": "photo",
+    "changes": "Зменшено для сайту",
+    "origin": "commons"
+  },
+  "vtx": {
+    "file": "vtx.jpg",
+    "alt": "Окремий відеопередавач FPV з кабелем антени, а не камера, приймач чи радіостанція.",
+    "credit": "Lucasbosch",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+    "source": "https://commons.wikimedia.org/wiki/File:TeamBlacksheep_(TBS)_Unify_Pro_HV_5.8_GHz_RF_video_transmitter_with_RP_SMA_pigtail_front.png",
+    "originalTitle": "TeamBlacksheep (TBS) Unify Pro HV 5.8 GHz RF video transmitter with RP SMA pigtail front.png",
+    "kind": "photo",
+    "changes": "Зменшено для сайту",
+    "origin": "commons"
   }
 };
 
+export function photoUrl(id: string): string {
+  const photo = ACADEMY_PHOTOS[id];
+  return photo ? PHOTO_BASE + photo.file : '';
+}
 const LESSON_PHOTOS: Readonly<Record<string, readonly string[]>> = {
   "fpv-basics/introduction": [
     "frame",
@@ -360,7 +280,6 @@ const LESSON_PHOTOS: Readonly<Record<string, readonly string[]>> = {
   ],
   "video-systems/video-chain": [
     "vtx",
-    "rx",
     "display"
   ],
   "video-systems/displays": [

@@ -1,0 +1,37 @@
+:host{display:block;color:var(--aer-text);font-family:system-ui,-apple-system,"Segoe UI",sans-serif;}
+*{box-sizing:border-box;} .hub{max-width:1128px;margin:0 auto;padding:12px 16px 28px;}
+h1,h2,p{margin:0;}h1{font-size:clamp(25px,5vw,42px);line-height:1.12;letter-spacing:-.8px;margin-bottom:12px;overflow-wrap:anywhere;}h2{font-size:19px;margin:22px 0 12px;line-height:1.25;}
+p{line-height:1.65;overflow-wrap:anywhere;} .muted,.byline{color:var(--aer-muted);font-size:13px;}.byline{margin-bottom:8px;}
+a{color:var(--aer-link);text-decoration:none;}a:hover{text-decoration:underline;}
+.back{display:inline-block;font-weight:600;margin-bottom:16px;padding:6px 0;}
+.hero{display:flex;align-items:center;justify-content:space-between;gap:20px;padding:24px 0;}
+.hero p{color:var(--aer-muted);max-width:720px;}.hero img{object-fit:contain;border-radius:12px;flex-shrink:0;}.hero .topic-img{width:min(26%,220px);max-height:160px;border:1px solid var(--aer-line);background:white;}
+.menu-grid,.calc-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;}.calc-grid{grid-template-columns:repeat(3,minmax(0,1fr));}
+.menu-card{display:flex;align-items:center;gap:12px;min-height:88px;padding:14px;border:1px solid var(--aer-line);border-radius:13px;background:var(--aer-panel);color:var(--aer-text);text-decoration:none;}
+.menu-card:hover{border-color:var(--aer-accent);text-decoration:none;}.menu-card img{width:62px;height:62px;object-fit:contain;background:#f6f6f6;border-radius:8px;}.menu-card div{min-width:0;flex:1;}.menu-card strong{font-size:16px;overflow-wrap:anywhere;}.menu-card p{font-size:13px;color:var(--aer-muted);margin-top:5px;line-height:1.4;}.arrow{font-size:25px;color:var(--aer-accent);}
+.panel,details{border:1px solid var(--aer-line);border-radius:14px;background:var(--aer-panel);padding:18px;margin:14px 0;}.panel h2{margin:0 0 12px;}
+.lesson-list{display:grid;gap:9px;margin:16px 0;}details{padding:0;margin:0;}summary{cursor:pointer;min-height:48px;padding:15px 18px;font-weight:650;line-height:1.4;}details[open] summary{color:var(--aer-accent);border-bottom:1px solid var(--aer-line);}.detail-body{padding:16px 18px;}
+button,.primary,select,input{font:inherit;min-height:46px;border-radius:10px;box-sizing:border-box;}button,.primary{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:1px solid var(--aer-line);background:var(--aer-card);color:var(--aer-text);padding:11px 15px;cursor:pointer;line-height:1.35;text-decoration:none;}
+button:hover,.primary:hover{border-color:var(--aer-accent);text-decoration:none;}button:disabled{opacity:.45;cursor:not-allowed;}.primary{background:var(--aer-accent-bg);border-color:var(--aer-accent-line);color:var(--aer-accent);font-weight:700;margin:8px 0;}
+label{display:block;color:var(--aer-muted);font-size:14px;font-weight:600;margin:12px 0 6px;}input,select{display:block;width:100%;border:1px solid var(--aer-line);background:var(--aer-card);color:var(--aer-text);padding:12px;}
+:where(button,a,input,select,summary):focus-visible{outline:2px solid var(--aer-accent);outline-offset:2px;}.answer{display:block;text-align:left;width:100%;margin:8px 0;}.selected{border-color:var(--aer-accent);background:var(--aer-accent-bg);color:var(--aer-accent);}
+.feedback{color:var(--aer-accent);margin-top:12px;font-weight:600;}.incorrect{color:var(--aer-warning);}.note{border-left:3px solid var(--aer-accent-line);padding:12px;color:var(--aer-muted);margin:16px 0;}.source{display:block;font-size:14px;margin:12px 0;}
+.actions,.field-pills{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:12px;}.field-pills button{font-size:13px;padding:8px 12px;}progress{width:100%;accent-color:var(--aer-accent);}
+.part-row{display:grid;grid-template-columns:1fr 1fr;gap:5px;padding:13px 0;border-bottom:1px solid var(--aer-line);overflow-wrap:anywhere;}.part-row small{grid-column:1/-1;color:var(--aer-muted);}
+output{display:block;color:var(--aer-accent);font-size:27px;font-weight:750;margin-top:12px;} .calc-grid .panel{margin:0;}
+.contact{text-align:center;padding:32px 20px;}.contact img{border-radius:18px;}.contact h2{color:var(--aer-accent);margin-top:22px;}
+.shape-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:12px 0;}.shape-grid button{flex-direction:column;padding:14px 4px;min-width:0;font-size:13px;}.shape{display:block;width:24px;height:24px;background:var(--aer-accent);}.circle{border-radius:50%;}.triangle{clip-path:polygon(50% 0,100% 100%,0 100%);}.task-label{margin:12px 0;}
+@media(max-width:680px){.hub{padding:8px 12px 18px;}.menu-grid,.calc-grid{grid-template-columns:1fr;gap:8px;}.menu-card{min-height:78px;padding:12px;}.hero{padding:12px 0;gap:12px;flex-wrap:wrap;}.hero .topic-img{width:100%;max-height:200px;}.hero>img:not(.topic-img){display:none;}.panel{padding:14px;}summary{padding:14px;}.detail-body{padding:14px;}.actions>*{min-height:44px;}.part-row{grid-template-columns:1fr;}.part-row small{grid-column:auto;}}
+
+.recognition-img{display:block;width:min(100%,360px);max-height:210px;object-fit:contain;background:#f4f4f4;border-radius:9px;margin:12px 0;}
+.recognition-img[hidden]{display:none;}
+
+.study-task{border-top:1px solid var(--aer-line);padding:10px 0}.study-task label{display:flex;align-items:center;gap:10px;color:var(--aer-text);margin:0 0 6px}.study-task input{width:22px;height:22px;min-height:0;accent-color:var(--aer-accent);flex-shrink:0}.study-task p{font-size:14px;}
+
+.catalog-tools{margin:12px 0 18px}
+.catalog-assist{display:block;padding:12px 0;color:var(--aer-link)}
+.catalog-tools select{margin-bottom:10px}
+.assistant-panel{max-width:720px}
+.assistant-answer{margin-top:16px;padding:16px;border:1px solid var(--aer-accent-line);border-radius:12px;background:var(--aer-card)}
+.assistant-answer h2{margin-top:0}
+@media(max-width:640px){.catalog-tools .category-grid{display:none}.catalog-tools select{min-height:48px}.hub{padding:12px}.hub .hero{gap:8px}.hub .hero h1{font-size:25px}.hub .panel{padding:14px}.menu-card{min-height:64px}.recognition-img{max-height:220px}.hub input,.hub select{font-size:16px}.hub button{min-height:44px}}

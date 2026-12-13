@@ -1,3 +1,7 @@
+import {RouterLink} from '@angular/router';
+import {AervyxTranslatePipe} from '../aervyx-localization/preferences.service';
+import { AervyxLessonProgressComponent } from '../aervyx-profile/lesson-progress.component';
+import { ActivatedRoute } from '@angular/router';
 import { CommonModule, isPlatformBrowser } from '@angular/common';
 import { Component, OnInit, PLATFORM_ID, inject, signal, computed } from '@angular/core';
 import { AcademyPhotoGalleryComponent } from '../academy-photo-gallery.component';
@@ -8,13 +12,14 @@ import type { AcademyCourse, AcademyIndexItem } from './academy-content.models';
 @Component({
   selector: 'app-academy-content',
   standalone: true,
-  imports: [CommonModule, AcademyPhotoGalleryComponent],
+  imports: [RouterLink,AervyxTranslatePipe,CommonModule, AcademyPhotoGalleryComponent, AervyxLessonProgressComponent],
   templateUrl: './academy-content.component.html',
   styleUrls: ['./academy-content.component.scss']
 })
 export class AcademyContentComponent implements OnInit {
   private readonly platform = inject(PLATFORM_ID);
   private readonly content = inject(AcademyContentService);
+  private readonly profileRoute = inject(ActivatedRoute);
   private request = 0;
 
   readonly index = signal<AcademyIndexItem[]>([]);
@@ -26,6 +31,7 @@ export class AcademyContentComponent implements OnInit {
   readonly selectedSection = signal<number | 'quiz' | null>(null);
   readonly loading = signal(true);
   readonly error = signal('');
+  readonly mobileMenuOpen = signal(false);
   readonly steamDevice = signal<'checking' | 'desktop' | 'unsupported'>('checking');
   readonly steamRequested = signal(false);
 
@@ -82,7 +88,15 @@ export class AcademyContentComponent implements OnInit {
       const index = await this.content.loadIndex();
       if (!Array.isArray(index)) throw new Error('Некоректний каталог');
       this.index.set(index);
-      if (index.length) await this.loadCourse(index[0].id);
+      if (index.length) {
+        const params = this.profileRoute.snapshot.queryParamMap;
+        const wanted = params.get('course');
+        const courseId = index.find(item => item.id === wanted)?.id ?? index[0].id;
+        await this.loadCourse(courseId);
+        const lessonId = params.get('lesson');
+        const i = this.course()?.lessons.findIndex(l => l.id === lessonId) ?? -1;
+        if (i >= 0) this.selectLesson(i);
+      }
       else {
         this.loading.set(false);
         this.error.set('Каталог курсів порожній.');
@@ -156,6 +170,7 @@ export class AcademyContentComponent implements OnInit {
 
   openSection(section: number | 'quiz'): void {
     this.selectedSection.set(section);
+    this.mobileMenuOpen.set(false);
     if (!isPlatformBrowser(this.platform)) return;
     const id = section === 'quiz' ? 'academy-quiz' : 'academy-section-' + section;
     requestAnimationFrame(() => {

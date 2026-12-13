@@ -1,27 +1,32 @@
-<main class="academy">
+<!-- aervyx-locale-v1 -->
+<section class="academy">
   <header class="top-osd">
     <div class="brand">
-      <span class="rec"><span aria-hidden="true">●</span> OSD LIVE</span>
-      <h1>FPV <span>DRONE ACADEMY</span> UA</h1>
-      <p>ОСВІТНІЙ ЦЕНТР · ТЕОРІЯ · ПРАКТИКА</p>
+      <span class="rec">{{ 'Матеріали AERVYX' | aervyxT }}</span>
+      <h1>{{ 'Навчимося розуміти FPV' | aervyxT }}</h1>
+      <p>{{ 'Вибери тему та читай у своєму темпі.' | aervyxT }}</p>
     </div>
-    <div class="telemetry" aria-label="Навчальний каталог">
-      <div><strong>{{ index().length || '—' }}</strong><span>МОДУЛІ</span></div>
-      <div><strong>{{ totalLessons() || '—' }}</strong><span>УРОКИ</span></div>
+    <div class="telemetry" [attr.aria-label]="'Навчальний каталог' | aervyxT">
+      <div><strong>{{ index().length || '—' }}</strong><span>{{ 'МОДУЛІ' | aervyxT }}</span></div>
+      <div><strong>{{ totalLessons() || '—' }}</strong><span>{{ 'УРОКИ' | aervyxT }}</span></div>
     </div>
   </header>
 
   <div class="academy-layout">
-    <aside class="sidebar" aria-label="Навчальна програма">
+    <button type="button" class="mobile-menu-toggle" (click)="mobileMenuOpen.set(!mobileMenuOpen())"
+      [attr.aria-expanded]="mobileMenuOpen()" aria-controls="mobile-topic-list">
+      {{ (mobileMenuOpen() ? '− Сховати теми / читати' : '+ Вибрати тему') | aervyxT }}
+    </button>
+    <aside id="mobile-topic-list" class="sidebar" [class.mobile-open]="mobileMenuOpen()" [attr.aria-label]="'Навчальна програма' | aervyxT">
       <div class="sidebar-heading">
-        <span class="eyebrow">01 // НАВІГАЦІЯ</span>
-        <h2>Навчальні модулі</h2>
+        
+        <h2>{{ 'Навчальні модулі' | aervyxT }}</h2>
         <p>Натисни на модуль, щоб розгорнути уроки та підтеми.</p>
       </div>
 
-      <div class="status" *ngIf="loading() && !index().length">Завантаження каталогу...</div>
+      <div class="status" *ngIf="loading() && !index().length">{{ 'Завантаження каталогу...' | aervyxT }}</div>
 
-      <nav class="catalog" aria-label="Курси та уроки">
+      <nav class="catalog" [attr.aria-label]="'Курси та уроки' | aervyxT">
         <div class="course-node" *ngFor="let item of index(); let ci = index">
           <button type="button" class="course-button"
                   [class.active]="selectedCourseId() === item.id"
@@ -30,14 +35,14 @@
                   (click)="toggleCourse(item.id)">
             <span class="course-number">{{ ci + 1 | number:'2.0-0' }}</span>
             <span class="node-text">
-              <strong>{{ item.title }}</strong>
+              <strong>{{ (item.title) | aervyxT }}</strong>
               <small>{{ item.lessonCount }} уроків · {{ item.level }}</small>
             </span>
             <span class="chevron" aria-hidden="true">{{ expandedCourseId() === item.id ? '−' : '+' }}</span>
           </button>
           <div class="lesson-tree" [id]="'course-' + item.id"
                [hidden]="expandedCourseId() !== item.id">
-            <p class="status" *ngIf="loading() && selectedCourseId() === item.id">Завантаження уроків...</p>
+            <p class="status" *ngIf="loading() && selectedCourseId() === item.id">{{ 'Завантаження уроків...' | aervyxT }}</p>
             <ng-container *ngIf="course() as c">
               <ng-container *ngIf="c.id === item.id">
                 <div class="lesson-node" *ngFor="let l of c.lessons; let li = index">
@@ -63,7 +68,7 @@
                         <button type="button" class="subtopic-button" *ngIf="l.quiz?.length"
                                 [class.active]="selectedSection() === 'quiz'"
                                 (click)="openSection('quiz')">
-                          <span aria-hidden="true">›</span><span>Самоперевірка</span>
+                          <span aria-hidden="true">›</span><span>{{ 'Самоперевірка' | aervyxT }}</span>
                         </button>
                       </div>
                     </ng-container>
@@ -78,19 +83,19 @@
 
     <div class="content-panel">
       <div class="empty-state" role="status" *ngIf="loading()">
-        <span class="eyebrow">ЗАВАНТАЖЕННЯ</span>
-        <h2>Відкриваємо навчальний матеріал...</h2>
+        <span class="eyebrow">{{ 'ЗАВАНТАЖЕННЯ' | aervyxT }}</span>
+        <h2>{{ 'Відкриваємо навчальний матеріал...' | aervyxT }}</h2>
       </div>
       <div class="empty-state error" role="alert" *ngIf="error()">
-        <h2>Матеріал недоступний</h2>
+        <h2>{{ 'Матеріал недоступний' | aervyxT }}</h2>
         <p>{{ error() }}</p>
-        <button type="button" class="action-button" (click)="retry()">СПРОБУВАТИ ЩЕ РАЗ</button>
+        <button type="button" class="action-button" (click)="retry()">{{ 'Спробувати ще раз' | aervyxT }}</button>
       </div>
 
       <ng-container *ngIf="!loading() && !error()">
         <ng-container *ngIf="course() as c">
           <header class="course-intro">
-            <span class="eyebrow">02 // НАВЧАЛЬНИЙ МАТЕРІАЛ</span>
+            <span class="eyebrow">{{ 'Курс AERVYX' | aervyxT }}</span>
             <h2>{{ c.title }}</h2>
             <p>{{ c.description }}</p>
             <span class="pill">РІВЕНЬ: {{ c.level }}</span>
@@ -102,11 +107,13 @@
               <h2>{{ l.title }}</h2>
             </header>
 
+            <app-aervyx-lesson-progress [courseId]="c.id" [lessonId]="l.id"></app-aervyx-lesson-progress>
+            <p><a class="aervyx-note-link" routerLink="/notes" [queryParams]="{course:c.id,lesson:l.id}">{{'Створити конспект'|aervyxT}} →</a></p>
             <app-academy-photo-gallery [photos]="lessonPhotos()"></app-academy-photo-gallery>
             @if (l.media?.length) {
               @if (lessonPhotos().length) {
                 <details class="concept-drawing">
-                  <summary>Показати додаткову схему</summary>
+                  <summary>{{ 'Показати додаткову схему' | aervyxT }}</summary>
                   <figure *ngFor="let m of l.media">
                     <img [src]="m.src" [alt]="m.alt" loading="lazy">
                     <figcaption>{{ m.alt }}</figcaption>
@@ -134,7 +141,7 @@
             <section class="topic-section" id="academy-quiz" tabindex="-1"
                      *ngIf="l.quiz?.length" [class.selected]="selectedSection() === 'quiz'">
               <span class="section-kicker">ПЕРЕВІР СЕБЕ</span>
-              <h3>Самоперевірка</h3>
+              <h3>{{ 'Самоперевірка' | aervyxT }}</h3>
               <p>Спочатку відповідай самостійно, потім відкрий відповідь.</p>
               <details *ngFor="let q of l.quiz">
                 <summary>{{ q.question }}</summary>
@@ -205,4 +212,4 @@
       </ng-container>
     </div>
   </div>
-</main>
+</section>

@@ -1,0 +1,142 @@
+[
+  {
+    "path": "/",
+    "title": "Академія"
+  },
+  {
+    "path": "/menu",
+    "title": "Меню"
+  },
+  {
+    "path": "/catalog",
+    "title": "Каталог компонентів"
+  },
+  {
+    "path": "/atlas",
+    "title": "Атлас компонентів"
+  },
+  {
+    "path": "/electronics",
+    "title": "Електроніка"
+  },
+  {
+    "path": "/interfaces",
+    "title": "Інтерфейси"
+  },
+  {
+    "path": "/batteries",
+    "title": "Акумулятори"
+  },
+  {
+    "path": "/motors",
+    "title": "Мотори"
+  },
+  {
+    "path": "/propellers",
+    "title": "Пропелери"
+  },
+  {
+    "path": "/frames",
+    "title": "Рами"
+  },
+  {
+    "path": "/cameras",
+    "title": "Камери"
+  },
+  {
+    "path": "/controllers",
+    "title": "Контролери"
+  },
+  {
+    "path": "/antennas",
+    "title": "Антени"
+  },
+  {
+    "path": "/video-receivers",
+    "title": "Відеоприймачі"
+  },
+  {
+    "path": "/calculator",
+    "title": "Калькулятор"
+  },
+  {
+    "path": "/builder",
+    "title": "Створи свій дрон"
+  },
+  {
+    "path": "/ready-drones",
+    "title": "Готові рішення"
+  },
+  {
+    "path": "/recommendation",
+    "title": "Опитування"
+  },
+  {
+    "path": "/flight-awareness",
+    "title": "Безпека та відповідальність"
+  },
+  {
+    "path": "/getting-started",
+    "title": "Початок навчання"
+  },
+  {
+    "path": "/flight-start",
+    "title": "Розпочнемо політ"
+  },
+  {
+    "path": "/connection-guide",
+    "title": "Довідник підключення"
+  },
+  {
+    "path": "/assistant",
+    "title": "Помічник AERVYX"
+  },
+  {
+    "path": "/account",
+    "title": "Особистий кабінет"
+  },
+  {
+    "path": "/exam",
+    "title": "Екзаменаційний центр"
+  },
+  {
+    "path": "/community",
+    "title": "Спільнота"
+  },
+  {
+    "path": "/contact",
+    "title": "Зв'язатися з автором"
+  },
+  {
+    "path": "/security",
+    "title": "Безпека акаунта"
+  },
+  {
+    "path": "/settings",
+    "title": "Налаштування"
+  },
+  {
+    "path": "/dashboard",
+    "title": "Моя панель"
+  },
+  {
+    "path": "/notes",
+    "title": "Мої конспекти"
+  },
+  {
+    "path": "/glossary",
+    "title": "Словник і картки"
+  },
+  {
+    "path": "/planner",
+    "title": "Навчальний планер"
+  },
+  {
+    "path": "/feedback",
+    "title": "Відгуки про сайт"
+  },
+  {
+    "path": "/release",
+    "title": "Офлайн та оновлення"
+  }
+]

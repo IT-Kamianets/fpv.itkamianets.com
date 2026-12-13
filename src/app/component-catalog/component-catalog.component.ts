@@ -1,3 +1,4 @@
+import {AervyxTranslatePipe} from '../aervyx-localization/preferences.service';
 import { isPlatformBrowser } from '@angular/common';
 import { Component, PLATFORM_ID, inject, signal, computed, OnInit } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
@@ -18,7 +19,7 @@ type View = 'catalog' | 'electronics' | 'interfaces';
 @Component({
   selector: 'app-component-catalog',
   standalone: true,
-  imports: [AcademyPhotoGalleryComponent],
+  imports: [AervyxTranslatePipe,AcademyPhotoGalleryComponent],
   templateUrl: './component-catalog.component.html',
   styleUrls: ['./component-catalog.component.scss'],
 })
@@ -31,6 +32,7 @@ export class ComponentCatalogComponent implements OnInit {
   readonly expanded = signal<string[]>([]);
   readonly selectedId = signal('');
   readonly error = signal('');
+  readonly mobileMenuOpen = signal(false);
   readonly loading = signal(true);
   readonly filtered = computed(() => {
     const q = this.query().trim().toLocaleLowerCase('uk');
@@ -75,6 +77,7 @@ export class ComponentCatalogComponent implements OnInit {
   }
   choose(group: string, card: string): void {
     this.selectedId.set(card);
+    this.mobileMenuOpen.set(false);
     if (!this.expanded().includes(group)) this.expanded.update(ids => [...ids, group]);
   }
   readonly cardPhotos = computed(() => photosForCard(this.selectedId()));

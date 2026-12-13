@@ -1,0 +1,20 @@
+<!-- aervyx-locale-v1 -->
+<section class="editor">
+ <div class="heading"><h2>Редактор матеріалів</h2><button type="button" (click)="create()" [disabled]="busy()">+ Нова чернетка</button></div>
+ <p class="muted">Чернетки приватні. Після надсилання матеріал має пройти модерацію. Додавай лише законні, безпечні загальноосвітні матеріали.</p>
+ @if(error()){<p class="error" role="alert">{{error()}}</p>} @if(message()){<p class="success" role="status">{{ (message()) | aervyxT }}</p>}
+ <div class="drafts">
+  @for(d of drafts();track d.id){<button type="button" [disabled]="busy()" [class.selected]="d.id===selected()" (click)="open(d)"><strong>{{d.title||'Без назви'}}</strong><small>{{d.updated | date:'dd.MM HH:mm'}}</small></button>}@empty{<small>Поки немає збережених чернеток.</small>}
+ </div>
+ <form (submit)="save($event)">
+  <div class="heading"><strong>{{selected()?'Редагування чернетки':'Нова чернетка'}}</strong><small>{{dirty()?'Є незбережені зміни':'Змін немає'}}</small></div>
+  <label for="draft-title">{{ 'Назва' | aervyxT }}</label><input id="draft-title" maxlength="100" [value]="title()" (input)="title.set($any($event.target).value)">
+  <label for="draft-body">Матеріал</label><textarea id="draft-body" rows="9" maxlength="6000" [value]="body()" (input)="body.set($any($event.target).value)"></textarea><small>{{body().length}} / 6000</small>
+  <label for="draft-source">Джерело / авторство</label><input id="draft-source" maxlength="300" [value]="source()" (input)="source.set($any($event.target).value)">
+  <div class="actions"><button type="submit" class="primary" [disabled]="busy()">Зберегти чернетку</button><button type="button" (click)="preview.set(!preview())">{{preview()?'Сховати':'Перегляд'}}</button>@if(selected()){<button type="button" [disabled]="busy()" (click)="remove()">Видалити</button>}</div>
+ </form>
+ @if(preview()){<div class="preview"><h3>{{title()||'Без назви'}}</h3><p class="body">{{body()||'Текст ще не введений'}}</p><small>{{source()}}</small></div>}
+ <label class="check"><input type="checkbox" [checked]="confirmed()" (change)="confirmed.set($any($event.target).checked)"> Маю право поширювати текст; перевірив джерела, приватність та безпеку.</label>
+ <button class="primary submit" type="button" (click)="submit()" [disabled]="!ready()||busy()">Надіслати на модерацію</button>
+ @if(dirty()){<small>Перед надсиланням збережи зміни.</small>}
+</section>

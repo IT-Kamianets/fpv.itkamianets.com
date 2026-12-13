@@ -1,0 +1,68 @@
+<!-- aervyx-locale-v1 -->
+<main class="course">
+  <header class="hero">
+    <div class="kicker">AERVYX / ПОЧАТОК НАВЧАННЯ</div>
+    <h1>Розпочнемо політ та підключення</h1>
+    <p>Теоретичний курс і оцінка безпеки на основі наданого документа «фпв.docx». Не містить практичних процедур спарювання або польотних маневрів.</p>
+    <div class="progress-line"><span>Пройдено {{ completed().length }} з {{ lessons.length }}</span><strong>{{ progress() }}%</strong></div>
+    <progress [value]="completed().length" [max]="lessons.length" aria-label="Прогрес курсу"></progress>
+  </header>
+  <div class="layout">
+    <button class="mobile-menu" type="button" (click)="menuOpen.set(!menuOpen())"
+      [attr.aria-expanded]="menuOpen()" aria-controls="getting-started-list">
+      {{ menuOpen() ? '− Сховати уроки' : '+ Перелік уроків' }}
+    </button>
+    <nav id="getting-started-list" class="sidebar" [class.mobile-open]="menuOpen()" aria-label="Уроки початкового курсу">
+      @for (item of lessons; track $index; let i = $index) {
+        <button type="button" [class.current]="current() === i" (click)="select(i)"
+          [attr.aria-current]="current() === i ? 'step' : null">
+          <span>{{ completed().includes(i) ? '✓' : (i + 1) }}</span>
+          <span>{{ (item.title) | aervyxT }}<small>{{ item.category }}</small></span>
+        </button>
+      }
+    </nav>
+    <article class="panel">
+      <span class="kicker">УРОК {{ current() + 1 }} / {{ lessons.length }} · {{ lesson().category }}</span>
+      <h2>{{ lesson().title }}</h2>
+      <p>{{ lesson().intro }}</p>
+      <h3>Покрокове вивчення</h3>
+      @for (point of lesson().points; track $index; let i = $index) {
+        <section class="block">
+          <div class="kicker">ПУНКТ {{ i + 1 }}</div>
+          <h3>{{ point.title }}</h3>
+          <p>{{ point.text }}</p>
+        </section>
+      }
+      <section class="block">
+        <h3>Словник уроку</h3>
+        <dl class="control-reference">
+          @for (term of lesson().terms; track term.term) {
+            <div><dt>{{ term.term }}</dt><dd>{{ term.meaning }}</dd></div>
+          }
+        </dl>
+      </section>
+      <section class="block"><h3>Самостійне завдання</h3><p>{{ lesson().task }}</p></section>
+      <section class="block">
+        <h3>Контрольне запитання</h3><p>{{ lesson().quiz.question }}</p>
+        @for (option of lesson().quiz.answers; track $index; let i = $index) {
+          <button type="button" class="option" (click)="choose(i)" [class.current]="answer() === i"
+            [attr.aria-pressed]="answer() === i">{{ option }}</button>
+        }
+        @if (answer() !== undefined) {
+          <p role="status"><strong>{{ (answer() === lesson().quiz.correct ? 'Правильно!' : 'Спробуй ще раз.') | aervyxT }}</strong>
+            {{ answer() === lesson().quiz.correct ? lesson().quiz.explanation : '' }}</p>
+        }
+      </section>
+      <button class="primary" type="button" (click)="finish()" [disabled]="passed() || answer() !== lesson().quiz.correct">
+        {{ passed() ? '✓ Зараховано' : 'Зарахувати урок' }}
+      </button>
+      <div class="actions">
+        <button type="button" (click)="select(current() - 1)" [disabled]="current() === 0">{{ '← Назад' | aervyxT }}</button>
+        <button type="button" (click)="select(current() + 1)" [disabled]="current() === lessons.length - 1">{{ 'Далі →' | aervyxT }}</button>
+      </div>
+      @if (completed().length === lessons.length) {
+        <section class="block"><h3>✓ Курс завершено</h3><p>Усі контрольні запитання пройдено. Це підтверджує ознайомлення з теорією та принципами безпеки, а не практичний допуск.</p></section>
+      }
+    </article>
+  </div>
+</main>

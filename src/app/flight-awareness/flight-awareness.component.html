@@ -1,0 +1,69 @@
+<!-- aervyx-locale-v1 -->
+<main class="course">
+  <header class="hero">
+    <div class="kicker">AERVYX / НАВЧАЛЬНИЙ ЦЕНТР</div>
+    <h1>Безпека польоту та основи FPV</h1>
+    <p>Теорія, конспекти, ситуаційні завдання та самоперевірка. Цивільний ознайомчий курс.</p>
+    <div class="progress-line"><span>Пройдено {{ completed().length }} з {{ lessons.length }}</span><strong>{{ progress() }}%</strong></div>
+    <progress [value]="completed().length" [max]="lessons.length" aria-label="Прогрес курсу"></progress>
+  </header>
+  <div class="layout">
+    <button class="mobile-menu" type="button" (click)="showMenu.set(!showMenu())"
+      [attr.aria-expanded]="showMenu()" aria-controls="safety-lessons">
+      {{ showMenu() ? '− Сховати уроки' : '+ Перелік уроків' }}
+    </button>
+    <nav id="safety-lessons" class="sidebar" [class.mobile-open]="showMenu()" [attr.aria-label]="'Уроки' | aervyxT">
+      @for (item of lessons; track $index; let i = $index) {
+        <button type="button" [class.current]="current() === i" (click)="select(i)"
+          [attr.aria-current]="current() === i ? 'step' : null">
+          <span>{{ completed().includes(i) ? '✓' : (i + 1) }}</span><span>{{ (item.title) | aervyxT }}</span>
+        </button>
+      }
+    </nav>
+    <article class="panel">
+      <span class="kicker">УРОК {{ current() + 1 }} / {{ lessons.length }}</span>
+      <h2>{{ lesson().title }}</h2>
+      <h3>Теорія</h3>
+      @for (paragraph of lesson().theory; track $index) { <p>{{ paragraph }}</p> }
+      @if (lesson().controls; as controls) {
+        <section class="block"><h3>Позначення на апаратурі</h3>
+          <dl class="control-reference">
+            @for (control of controls; track control.name) {
+              <div><dt>{{ control.name }}</dt><dd>{{ control.purpose }}</dd></div>
+            }
+          </dl>
+        </section>
+      }
+      <section class="block"><h3>{{ 'Конспект' | aervyxT }}</h3>
+        <ul>@for (point of lesson().notes; track $index) { <li>{{ point }}</li> }</ul>
+      </section>
+      <section class="block"><h3>Самостійне завдання</h3><p>{{ lesson().task }}</p></section>
+      <section class="block" [attr.aria-label]="'Самоперевірка' | aervyxT">
+        <h3>{{ 'Перевір себе' | aervyxT }}</h3><p>{{ lesson().question }}</p>
+        @for (option of lesson().options; track $index; let i = $index) {
+          <button type="button" class="option" (click)="check(i)" [class.current]="answer() === i"
+            [attr.aria-pressed]="answer() === i">{{ option }}</button>
+        }
+        @if (answer() !== undefined) {
+          <p role="status"><strong>{{ (answer() === lesson().correct ? 'Правильно!' : 'Спробуй ще раз.') | aervyxT }}</strong>
+            {{ answer() === lesson().correct ? lesson().explanation : '' }}</p>
+        }
+      </section>
+      <button type="button" class="primary" (click)="mark()" [disabled]="complete() || answer() !== lesson().correct">
+        {{ complete() ? '✓ Урок пройдено' : 'Зарахувати урок' }}
+      </button>
+      <div class="actions">
+        <button type="button" (click)="select(current() - 1)" [disabled]="current() === 0">{{ '← Назад' | aervyxT }}</button>
+        <button type="button" (click)="select(current() + 1)" [disabled]="current() === lessons.length - 1">{{ 'Далі →' | aervyxT }}</button>
+      </div>
+      @if (completed().length === lessons.length) {
+        <section class="block"><h3>✓ Курс завершено</h3><p>Усі контрольні запитання пройдено. Це не є професійною атестацією чи дозволом на політ.</p></section>
+      }
+      <details><summary>Додаткові джерела</summary>
+        <p><a href="https://www.easa.europa.eu/en/the-agency/faqs/once-air" target="_blank" rel="noopener noreferrer">EASA — загальні питання цивільної безпеки (ЄС)</a>. Не є дозволом на польоти в Україні.</p>
+        <p><a href="https://manual.edgetx.org/v2.11/bw-radios/user-inteface" target="_blank" rel="noopener noreferrer">EdgeTX — навігація монохромного інтерфейсу</a></p>
+        <p><a href="https://radiomasterrc.com/pages/user-manuals" target="_blank" rel="noopener noreferrer">RadioMaster — офіційні посібники за моделями</a></p>
+      </details>
+    </article>
+  </div>
+</main>

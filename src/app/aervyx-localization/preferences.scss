@@ -1,0 +1,6 @@
+/* Explicit reading aid, independent from the app's existing dark/light theme. */
+html[data-aervyx-text="large"] #academy-main :where(p,li,blockquote,figcaption) { font-size: 1.125rem !important; line-height: 1.65; }
+html[data-aervyx-text="extra"] #academy-main :where(p,li,blockquote,figcaption) { font-size: 1.3rem !important; line-height: 1.7; }
+html[data-aervyx-motion="reduced"] *, html[data-aervyx-motion="reduced"] *::before, html[data-aervyx-motion="reduced"] *::after {
+  animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important;
+}

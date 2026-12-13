@@ -1,0 +1,23 @@
+<!-- aervyx-locale-v1 -->
+<article class="atlas">
+  <header class="atlas-head"><div><h2>{{ (entry.title) | aervyxT }}</h2><p>{{entry.meaning}}</p></div>
+    @if(photos[entry.photoKey];as photo){<app-academy-photo-gallery [photos]="[photo]"></app-academy-photo-gallery>}
+    @else{<p class="photo-unavailable">Фото цього компонента ще не підтверджене. Не підставляємо сторонній пристрій.</p>}
+  </header>
+  <section><h3>Як розпізнати</h3><p>{{entry.recognize}}</p></section>
+  <section><h3>Які бувають</h3>
+    <div class="types">@for(type of entry.types;track type.name){
+      <details class="kind"><summary>{{type.name}}</summary><div class="kind-body"><p>{{type.description}}</p>
+        @if(type.photoKey ? photos[type.photoKey] : undefined;as photo){<app-academy-photo-gallery [photos]="[photo]"></app-academy-photo-gallery>}
+        @else{<p class="muted small">Окрема фотографія цього різновиду поки не підтверджена.</p>}
+      </div></details>}</div>
+  </section>
+  <details class="atlas-detail" open><summary>Читаємо маркування · {{entry.labels.length}}</summary><dl>@for(label of entry.labels;track label.name){<div><dt>{{label.name}}</dt><dd>{{label.description}}</dd></div>}</dl></details>
+  <details class="atlas-detail"><summary>Виробники</summary><p class="muted">Приклади для розпізнавання назв, без рейтингу та рекомендацій до складання.</p>
+    <div class="brands">@for(brand of entry.brands;track brand.name){<div><strong>{{brand.name}}</strong><p>{{brand.description}}</p><a [href]="brand.url" target="_blank" rel="noopener noreferrer">Офіційне джерело ↗</a></div>}</div>
+  </details>
+  <section><h3>Не переплутай</h3><p>{{entry.confuse}}</p><h3>На що дивитися при оцінці виробу</h3><p>{{entry.quality}}</p></section>
+  <section><h3>{{ 'Самоперевірка' | aervyxT }}</h3><p>{{entry.quiz.question}}</p>@for(option of entry.quiz.options;track $index){<button type="button" [class.selected]="selected()===$index" [attr.aria-pressed]="selected()===$index" (click)="selected.set($index)">{{option}}</button>}
+    @if(selected()!==null){<p role="status" [class.good]="selected()===entry.quiz.correct" class="feedback">{{selected()===entry.quiz.correct?'Так! '+entry.quiz.explanation:'Не зовсім. Прочитай пояснення вище та спробуй ще раз.'}}</p>}
+  </section>
+</article>

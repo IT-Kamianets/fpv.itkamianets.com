@@ -1,0 +1,142 @@
+<!-- aervyx-locale-v1 -->
+<section class="hub">
+  @if (page !== 'menu') {<a class="back" routerLink="/menu">{{ '← Усі розділи' | aervyxT }}</a>}
+  @if (page === 'menu') {
+    <header class="hero"><div><h1>{{ 'Що хочеш вивчити?' | aervyxT }}</h1><p>{{ 'Усі уроки, довідники й інструменти академії в одному місці.' | aervyxT }}</p></div><img src="aeronix/brand.png" width="84" height="84" alt=""></header>
+    <label for="module-search">{{ 'Знайти розділ' | aervyxT }}</label><input id="module-search" type="search" [placeholder]="'Наприклад, акумулятори' | aervyxT" [value]="search()" (input)="search.set($any($event.target).value)">
+    @for (group of groups(); track group.title) {
+      <h2>{{ (group.title) | aervyxT }}</h2>
+      <div class="menu-grid">
+        @for (item of group.items; track item.path) {
+          <a class="menu-card" [routerLink]="item.path">
+            <div><strong>{{ (item.title) | aervyxT }}</strong><p>{{ (item.description) | aervyxT }}</p></div><span class="arrow" aria-hidden="true">›</span>
+          </a>
+        }
+      </div>
+    } @empty {<p role="status">{{ 'Нічого не знайдено. Спробуй інше слово.' | aervyxT }}</p>}
+  } @else if(page==='atlas'){
+    <header class="hero"><div><p class="byline">AERVYX · довідник</p><h1>{{ 'Каталог компонентів FPV' | aervyxT }}</h1><p>Обери категорію та відкрий потрібні різновиди й позначення.</p></div></header>
+    <label for="atlas-search">Пошук деталі, типу або виробника</label><input id="atlas-search" type="search" [value]="atlasSearch()" (input)="updateAtlasSearch($any($event.target).value)" placeholder="Наприклад, RadioMaster, KV або рама">
+    <div class="catalog-tools">
+      <label for="category-select">{{ 'Категорія' | aervyxT }}</label>
+      @if(filteredAtlas().length){
+        <select id="category-select" [value]="atlasId()" (change)="atlasId.set($any($event.target).value)">
+          @for(entry of filteredAtlas();track entry.id){<option [value]="entry.id">{{ (entry.title) | aervyxT }}</option>}
+        </select>
+        <div class="field-pills category-grid">@for(entry of filteredAtlas();track entry.id){<button type="button" [class.selected]="atlasId()===entry.id" (click)="atlasId.set(entry.id)">{{ (entry.title) | aervyxT }}</button>}</div>
+        <p class="muted">{{filteredAtlas().length}} категорій</p>
+      }@else{<p role="status">Нічого не знайдено. Введи інше слово.</p>}
+      <a class="catalog-assist" routerLink="/assistant">Не розумієш позначення? Запитай помічника →</a>
+    </div>
+    @if(filteredAtlas().length){@for(entry of [atlasEntry()];track entry.id){<app-aeronix-atlas-card [entry]="entry"></app-aeronix-atlas-card>}}
+    <section class="panel">
+      <h2>Розпізнай компонент</h2>
+      @if(!recognitionDone()){
+        <p>Фото {{recognitionIndex()+1}} / {{atlas.length}} · Правильних {{recognitionScore()}}</p>
+        @if(recognitionEntry().photo){<img class="recognition-img" [src]="recognitionEntry().photo" alt="Фото прикладу компонента" loading="lazy" (error)="$any($event.target).hidden=true">}
+        <p class="muted">Підказка: {{recognitionEntry().recognize}}</p>
+        @for(option of recognitionOptions();track option.id){<button class="answer" type="button" [class.selected]="recognitionAnswer()===option.id" [disabled]="recognitionAnswer()!==null" (click)="answerRecognition(option.id)">{{ (option.title) | aervyxT }}</button>}
+        @if(recognitionAnswer()!==null){<p class="feedback" role="status">Правильна відповідь: {{recognitionEntry().title}}.</p>@if(photos[recognitionEntry().photoKey];as photo){<p class="muted">{{photo.alt}} · {{photo.credit}} · <a [href]="photo.source" target="_blank" rel="noopener noreferrer">{{ 'Джерело' | aervyxT }}</a> · @if(photo.licenseUrl){<a [href]="photo.licenseUrl" target="_blank" rel="noopener noreferrer">{{photo.license}}</a>}@else{<span>{{photo.license}}</span>}</p>}<button type="button" class="primary" (click)="nextRecognition()">{{ 'Далі →' | aervyxT }}</button>}
+      } @else {
+        <output>{{recognitionScore()}} / {{atlas.length}}</output><p>Переглянь атлас і повтори перевірку, якщо хочеш.</p><button type="button" (click)="resetRecognition()">{{ 'Повторити' | aervyxT }}</button>
+      }
+    </section>
+  } @else if(page==='assistant'){
+    <header class="hero"><div><h1>{{ 'Помічник AERVYX' | aervyxT }}</h1><p>Пояснює терміни з каталогу. Працює як локальний пошуковий довідник, а не генеративний ШІ.</p></div></header>
+    <section class="panel assistant-panel">
+      <label for="question">Твоє питання або термін</label>
+      <input id="question" type="text" maxlength="240" [value]="assistantQuestion()" (input)="assistantQuestion.set($any($event.target).value)" (keydown.enter)="askAssistant()" placeholder="Що означає KV?">
+      <button class="primary" type="button" [disabled]="!assistantQuestion().trim()" (click)="askAssistant()">Знайти пояснення</button>
+      <div class="field-pills">@for(example of assistantExamples;track example){<button type="button" (click)="askAssistant(example)">{{example}}</button>}</div>
+      @if(assistantAsked()){
+        @if(assistantReply();as answer){
+          <article class="assistant-answer" role="status"><h2>{{answer.title}}</h2><p>{{answer.explanation}}</p><p class="muted">Джерело: каталог AERVYX · {{answer.section}}</p><a routerLink="/catalog">Перейти до каталогу →</a></article>
+        }@else{<p class="note" role="status">Не знайшов точного терміна. Спробуй написати його назву, наприклад «ESC» або «Що таке KV?».</p>}
+      }
+    </section>
+  } @else if (page === 'contact') {
+    <article class="panel contact">
+      <img src="aeronix/brand.png" alt="Логотип AERVYX" width="104" height="104">
+      <h1>{{ 'Зв’язатися з автором' | aervyxT }}</h1><p>Маєш ідею, знайшов помилку або хочеш запропонувати навчальний матеріал?</p>
+      <h2>AERVYX</h2>
+      <a class="primary" href="https://t.me/niikovv_1" target="_blank" rel="noopener noreferrer">{{ 'Написати в Telegram' | aervyxT }}</a>
+      <p class="muted">&#64;niikovv_1</p>
+    </article>
+  } @else if (topic; as guide) {
+    <header class="hero"><div><p class="byline">Авторський матеріал · AERVYX</p><h1>{{ (guide.title) | aervyxT }}</h1><p>{{guide.intro}}</p></div>
+      @if(!related.length){@if(photoByUrl(guide.image);as photo){<app-academy-photo-gallery [photos]="[photo]"></app-academy-photo-gallery>}}
+    </header>
+    @if(page==='flight-start'){
+      <section class="panel">
+        <h2>Liftoff: FPV Drone Racing</h2>
+        <p>Запрошення на запуск гри працює у браузері на ПК зі встановленим Steam та грою у бібліотеці.</p>
+        <div class="actions"><button class="primary" type="button" [disabled]="!desktop()" (click)="launch()">{{ 'Відкрити Liftoff у Steam' | aervyxT }}</button><a href="https://store.steampowered.com/app/410340/Liftoff_FPVRacing/" target="_blank" rel="noopener noreferrer">{{ 'Сторінка гри ↗' | aervyxT }}</a></div>
+        @if(!desktop()){<p class="muted">{{ 'Для запуску потрібен ПК.' | aervyxT }}</p>}
+        @if(steamAttempt()){<p role="status">Запит передано браузеру. Якщо не запустилося, перевір Steam і бібліотеку.</p>}
+      </section>
+    }
+    <div class="lesson-list">
+      @for(topic of guide.topics;track topic.title){
+        <details [open]="$first"><summary>{{topic.title}}</summary><div class="detail-body"><p>{{topic.text}}</p>@if(topic.example){<p>{{topic.example}}</p>}</div></details>
+      }
+    </div>
+    @if(page==='flight-start'){
+      <app-aeronix-liftoff-practice />
+      <section class="panel">
+        <h2>Міні-вправа: уважність</h2><p>Натисни потрібну фігуру. Це звичайна вправа для уваги, не симуляція польоту.</p>
+        <p class="task-label">Знайди: <strong>{{shapes[target()]}}</strong></p>
+        <div class="shape-grid">@for (shape of shapes;track shape){<button type="button" (click)="selectShape($index)" [attr.aria-label]="shape"><span aria-hidden="true" class="shape" [class.circle]="$index===0" [class.triangle]="$index===2"></span>{{shape}}</button>}</div>
+        <p aria-live="polite">Правильно: {{correctClicks()}} · Помилки: {{wrongClicks()}}</p>
+        <button type="button" (click)="resetGame()">Спочатку</button>
+      </section>
+    }
+    @for(entry of related;track entry.id){<app-aeronix-atlas-card [entry]="entry"></app-aeronix-atlas-card>}
+    <section class="panel"><h2>{{ 'Перевір себе' | aervyxT }}</h2><p>{{guide.check}}</p>
+      @for(option of guide.options;track $index){<button class="answer" type="button" [class.selected]="picked()===$index" [attr.aria-pressed]="picked()===$index" (click)="picked.set($index)">{{option}}</button>}
+      @if(picked()!==null){<p class="feedback" [class.incorrect]="picked()!==guide.correct" role="status">{{ (picked()===guide.correct?'Правильно!':'Спробуй ще раз — відповідь є в поясненні вище.') | aervyxT }}</p>}
+    </section>
+    <p class="note">{{guide.note}}</p>
+    @if(guide.source){<a class="source" [href]="guide.source.url" target="_blank" rel="noopener noreferrer">Джерело: {{guide.source.title}} ↗</a>}
+    @if(page==='batteries'||page==='motors'){<a class="primary" routerLink="/calculator">{{ 'Відкрити калькулятор' | aervyxT }}</a>}
+  } @else if (page==='calculator') {
+    <h1>{{ 'Калькулятор' | aervyxT }}</h1><p>Перевір одиниці та прості формули. Навчальні розрахунки, не рекомендації обладнання.</p>
+    <div class="calc-grid">
+      <article class="panel"><h2>Ємність</h2><label for="mah">Значення в mAh</label><input id="mah" type="text" inputmode="decimal" [value]="values().mah" (input)="updateField('mah',$event)"><p class="muted">Ah = mAh ÷ 1000</p><output>{{format(capacity())}} Ah</output></article>
+      <article class="panel"><h2>Обертання</h2><label for="rps">Оберти за секунду</label><input id="rps" type="text" inputmode="decimal" [value]="values().rps" (input)="updateField('rps',$event)"><p class="muted">RPM = RPS × 60</p><output>{{format(rotations())}} об/хв</output></article>
+      <article class="panel"><h2>Електрична потужність</h2><label for="volts">Напруга, V</label><input id="volts" type="text" inputmode="decimal" [value]="values().volts" (input)="updateField('volts',$event)"><label for="amps">Струм, A</label><input id="amps" type="text" inputmode="decimal" [value]="values().amps" (input)="updateField('amps',$event)"><p class="muted">P = U × I</p><output>{{format(power())}} W</output></article>
+    </div><p class="note">Вводь невід’ємні числа до 1 000 000. Для некоректного числа результат — «—». Розрахунок потужності тут стосується простого кола постійного струму, не тяги чи параметрів дрона.</p>
+  } @else if(page==='builder'){
+    <h1>Створи свій навчальний макет</h1><p>Обирай різновид кожної деталі з каталогу. Це віртуальна картка розпізнавання, а не підтверджена сумісна збірка.</p>
+    <div class="panel">
+      <p class="muted">Картка {{chosen()+1}} / {{parts.length}} · Заповнено {{recorded()}} / {{parts.length}}</p>
+      <progress [value]="recorded()" [max]="parts.length" aria-label="Заповнені картки"></progress>
+      <div class="field-pills">@for(part of parts;track part){<button type="button" [class.selected]="chosen()===$index" (click)="chosen.set($index)">{{part}}</button>}</div>
+      <h2>{{activeAtlas().title}}</h2>
+      @if(photos[activeAtlas().photoKey];as photo){<app-academy-photo-gallery [photos]="[photo]"></app-academy-photo-gallery>}
+      <p>{{activeAtlas().meaning}}</p>
+      <label for="type-select">Вибери тип компонента</label>
+      <select id="type-select" [value]="selections()[activeAtlas().id]||''" (change)="selectType($any($event.target).value)">
+        <option value="">Не вибрано</option>
+        @for(type of activeAtlas().types;track type.name){<option [value]="type.name">{{type.name}}</option>}
+      </select>
+      @if(selectedType();as type){<p class="note">{{type.description}}</p>}
+      <p class="muted" aria-live="polite">{{saved()}}</p>
+      <a routerLink="/catalog">{{ 'Відкрити каталог →' | aervyxT }}</a>
+      <div class="actions"><button type="button" [disabled]="chosen()===0" (click)="navigatePart(-1)">{{ '← Назад' | aervyxT }}</button><button type="button" [disabled]="chosen()===parts.length-1" (click)="navigatePart(1)">{{ 'Далі →' | aervyxT }}</button></div>
+    </div>
+    <section class="panel"><h2>Твій навчальний макет</h2>@for(entry of atlas;track entry.id){<div class="part-row"><strong>{{ (entry.title) | aervyxT }}</strong><span>{{selections()[entry.id]||'Не обрано'}}</span><small>Категорія, не конкретна сумісна модель</small></div>}</section>
+  } @else if(page==='ready-drones'){
+    <h1>{{ 'Готові рішення' | aervyxT }}</h1><p>Порівняй напрямки цивільного хобі. Остаточний вибір готової моделі — з інструктором і за документацією.</p>
+    @for(item of readyClasses;track item.title){<article class="panel"><h2>{{ (item.title) | aervyxT }}</h2><p>{{item.text}}</p>@if(item.source){<a [href]="item.source" target="_blank" rel="noopener noreferrer">Опис виробника ↗</a>}</article>}
+    <a class="primary" routerLink="/recommendation">Пройти опитування</a>
+  } @else if(page==='recommendation'){
+    <h1>Який напрямок тобі підходить?</h1><p>Три короткі питання, щоб визначити наступний навчальний крок.</p>
+    <section class="panel">
+      <label for="interest">Що тобі цікаво?</label><select id="interest" [value]="interest()" (change)="setSurvey('interest',$any($event.target).value)"><option value="beginner">Знайомство з FPV</option><option value="race">Цивільні перегони</option><option value="freestyle">Фрістайл</option></select>
+      <label for="equipment">Маєш досвід із симулятором?</label><select id="equipment" [value]="equipment()" (change)="setSurvey('equipment',$any($event.target).value)"><option value="no">Ні / лише починаю</option><option value="yes">Так</option></select>
+      <label for="location">Є цивільний клуб або інструктор?</label><select id="location" [value]="location()" (change)="setSurvey('location',$any($event.target).value)"><option value="unknown">Ще ні</option><option value="club">Так</option></select>
+      <button class="primary" type="button" (click)="surveyed.set(true)">Показати напрямок</button>
+    </section>
+    @if(surveyed()){<article class="panel" aria-live="polite"><h2>{{recommendation().title}}</h2><p>{{recommendation().text}}</p><div class="actions"><a routerLink="/flight-start">Розпочнемо політ →</a><a routerLink="/builder">Мій список деталей →</a></div></article>}
+  }
+</section>

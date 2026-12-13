@@ -1,0 +1,24 @@
+<!-- aervyx-locale-v1 -->
+<section class="support" aria-labelledby="support-title" id="aeronix-support">
+  <div class="support-copy">
+    <p class="support-kicker"><span aria-hidden="true">♥</span> {{ 'Добровільна підтримка' | aervyxT }}</p>
+    <h2 id="support-title">{{ 'Підтримай AERVYX' | aervyxT }}</h2>
+    <p>Збираємо на сервер, генератор та резервне живлення, щоб академія залишалася доступною навіть під час відключень електроенергії.</p>
+    <ul [attr.aria-label]="'Мета збору' | aervyxT">
+      <li>{{ 'Сервер та зберігання даних' | aervyxT }}</li>
+      <li>{{ 'Генератор і резервне живлення' | aervyxT }}</li>
+    </ul>
+    <p class="support-note">{{ 'Навчальні матеріали залишаються безкоштовними. Підтримка — за бажанням.' | aervyxT }}</p>
+  </div>
+  <div class="support-action">
+    @if (jarUrl) {
+      <a class="support-button" [href]="jarUrl" target="_blank" rel="noopener noreferrer">
+        <span aria-hidden="true">♥</span> {{ 'Задонатити через mono' | aervyxT }} <span aria-hidden="true">↗</span>
+      </a>
+      <small>Оплата на офіційній сторінці monobank. Сума — на твій розсуд.</small>
+    } @else {
+      <button class="support-button" type="button" disabled><span aria-hidden="true">♥</span> {{ 'Задонатити через mono' | aervyxT }}</button>
+      <small>Посилання на банку ще не додано.</small>
+    }
+  </div>
+</section>

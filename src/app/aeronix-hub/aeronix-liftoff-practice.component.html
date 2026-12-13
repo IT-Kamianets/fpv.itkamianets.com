@@ -1,0 +1,41 @@
+<section class="practice" aria-labelledby="practice-title">
+  <div class="heading">
+    <div>
+      <h2 id="practice-title">Практикум Liftoff</h2>
+      <p class="muted">12 ігрових завдань · обирай у своєму темпі</p>
+    </div>
+    <div class="percent" aria-label="Завершено">{{percent()}}%</div>
+  </div>
+  <progress [value]="count()" [max]="tasks.length" aria-label="Виконання практикуму"></progress>
+  <p aria-live="polite">{{count()}} із {{tasks.length}} виконано</p>
+  <div class="filters" aria-label="Розділи практикуму">
+    <button type="button" [class.active]="stage()==='all'" [attr.aria-pressed]="stage()==='all'" (click)="stage.set('all')">Усі</button>
+    @for(s of progressByStage(); track s.id){
+      <button type="button" [class.active]="stage()===s.id" [attr.aria-pressed]="stage()===s.id" (click)="stage.set(s.id)">{{s.title}} <span>{{s.done}}/{{s.total}}</span></button>
+    }
+  </div>
+  <label class="pending"><input type="checkbox" [checked]="pending()" (change)="pending.set($any($event.target).checked)"> Лише невиконані</label>
+  <div class="tasks">
+    @for(task of visible();track task.id){
+      <details class="task" [class.finished]="state().done.includes(task.id)">
+        <summary>
+          <div class="task-heading"><div><span class="place">{{task.place}}</span><h3>{{task.title}}</h3></div><span class="status">{{state().done.includes(task.id) ? 'Виконано' : 'Відкрити'}}</span></div>
+        </summary>
+        <div class="body">
+          <p><strong>Мета:</strong> {{task.goal}}</p>
+          <h4>Як виконати</h4>
+          <ol>@for(step of task.steps;track $index){<li>{{step}}</li>}</ol>
+          <p class="criterion"><strong>Критерій:</strong> {{task.check}}</p>
+          <label [for]="'note-'+task.id">Мої нотатки</label>
+          <textarea rows="3" maxlength="800" [id]="'note-'+task.id" [value]="state().notes[task.id]||''" (input)="saveNote(task.id,$event)" placeholder="Що вдалося або що хочеться записати?"></textarea>
+          <button type="button" class="complete" [class.completed]="state().done.includes(task.id)" (click)="toggle(task.id)">{{state().done.includes(task.id) ? 'Скасувати позначку' : 'Позначити виконаним'}}</button>
+        </div>
+      </details>
+    } @empty {
+      <p class="empty">У цьому розділі немає невиконаних завдань.</p>
+    }
+  </div>
+  <p class="muted" role="status">{{storageMessage()}}</p>
+  <p class="note">Завдання призначені для ознайомлення з комп’ютерною грою. Позначки та нотатки зберігаються в браузері; вони не є перевіркою техніки пілотування.</p>
+  <div class="links"><a href="https://www.liftoff-game.com/liftoff-fpv-drone-racing" target="_blank" rel="noopener noreferrer">Офіційний сайт Liftoff</a><a href="https://steamcommunity.com/workshop/browse/?appid=410340" target="_blank" rel="noopener noreferrer">Steam Workshop</a></div>
+</section>

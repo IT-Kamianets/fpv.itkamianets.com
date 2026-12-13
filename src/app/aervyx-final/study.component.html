@@ -1,0 +1,52 @@
+<main class="study">
+ <a routerLink="/menu">{{'← Усі розділи'|aervyxT}}</a>
+ <header><h1>{{labels[page]|aervyxT}}</h1>@if(page!=='release'){<button type="button" (click)="load()" [disabled]="loading()||busy()">{{'Оновити'|aervyxT}}</button>}</header>
+ @if(message()){<p class="panel" role="status">{{message()|aervyxT}}</p>}
+ @if(loading()){<p role="status">{{'Завантаження…'|aervyxT}}</p>}
+ @else{
+ @switch(page){
+ @case('glossary'){
+  <p>{{'Терміни українською, англійські відповідники та повторення.'|aervyxT}}</p>
+  <div class="row"><button [class.active]="mode()==='dictionary'" (click)="mode.set('dictionary')">{{'Словник'|aervyxT}}</button><button [class.active]="mode()==='cards'" (click)="mode.set('cards')">{{'Картки'|aervyxT}}</button></div>
+  <label>{{'Пошук'|aervyxT}}<input [ngModel]="query()" (ngModelChange)="search($event)" maxlength="100" type="search"></label>
+  @if(mode()==='dictionary'){
+   <div class="tiles">@for(t of filtered();track t.id){<article class="panel"><h2 lang="uk">{{t.term}}</h2><small lang="en">{{t.english}}</small><p lang="uk">{{t.definition}}</p></article>}@empty{<p>{{'Нічого не знайдено'|aervyxT}}</p>}</div>
+  }@else{
+   @if(user()){<p>{{'Вивчені картки'|aervyxT}}: {{learned()}} / {{terms().length}}</p><label class="check"><input type="checkbox" [ngModel]="dueOnly()" (ngModelChange)="toggleDue($event)">{{'Лише картки на сьогодні'|aervyxT}}</label>}@else{<p>{{'Увійди, щоб зберігати прогрес.'|aervyxT}} <a routerLink="/account">{{'Увійти'|aervyxT}}</a></p>}
+   @if(card();as c){<article class="panel card"><small>{{selected()+1}} / {{deck().length}}</small><h2 lang="uk">{{c.term}}</h2><small lang="en">{{c.english}}</small>
+    @if(revealed()){<p lang="uk">{{c.definition}}</p><div class="row"><button (click)="review('repeat')" [disabled]="busy()">{{'Повторити завтра'|aervyxT}}</button><button class="active" (click)="review('learned')" [disabled]="busy()">{{'Знаю — через 7 днів'|aervyxT}}</button></div>}@else{<button class="active" (click)="revealed.set(true)">{{'Показати відповідь'|aervyxT}}</button>}
+    <button (click)="next()" [disabled]="busy()">{{'Наступна картка'|aervyxT}} →</button></article>
+   }@else{<p>{{'Немає карток для повторення.'|aervyxT}}</p>}
+  }
+ }
+ @case('planner'){
+  @if(!user()){<p>{{'Увійди, щоб зберігати прогрес.'|aervyxT}} <a routerLink="/account">{{'Увійти'|aervyxT}}</a></p>}
+  @else{
+   <div class="panel"><h2>{{'Нагадування в кабінеті'|aervyxT}}</h2><p>{{'Завдання на сьогодні або прострочені'|aervyxT}}: {{dueTasks()}}</p><label class="check"><input type="checkbox" [disabled]="busy()" [ngModel]="!!reminder().tasks" (ngModelChange)="setReminder('tasks',$event)">{{'Нагадувати про завдання'|aervyxT}}</label><label class="check"><input type="checkbox" [disabled]="busy()" [ngModel]="!!reminder().cards" (ngModelChange)="setReminder('cards',$event)">{{'Нагадувати про картки'|aervyxT}}</label><small>{{'Сповіщення лише на сайті, без push.'|aervyxT}}</small></div>
+   <div class="split"><article class="panel"><div class="row calendar-head"><button (click)="moveMonth(-1)" [attr.aria-label]="'Попередній місяць'|aervyxT">‹</button><h2>{{monthTitle()}}</h2><button (click)="moveMonth(1)" [attr.aria-label]="'Наступний місяць'|aervyxT">›</button></div><div class="calendar">@for(w of weekdays();track $index){<small>{{w}}</small>}@for(d of calendar();track $index){@if(d){<button [class.active]="d===day()" [attr.aria-label]="d" (click)="chooseDay(d)">{{d.slice(-2)}}@if(count(d)){<small>● {{count(d)}}</small>}</button>}@else{<span></span>}}</div><p>{{'Хвилини навчання за місяць'|aervyxT}}: {{totalMinutes()}}</p></article>
+   <article class="panel"><h2>{{'Записи дня'|aervyxT}}: {{day()}}</h2>@for(e of daily();track e.id){<div class="entry"><strong>{{e.title}}</strong><small>{{(e.kind==='task'?'Завдання':'Щоденник')|aervyxT}} · {{e.minutes}} min</small><p>{{e.text}}</p><div class="row">@if(e.kind==='task'){<button [disabled]="busy()" (click)="toggle(e)">{{(e.done?'Повернути в план':'Позначити виконаним')|aervyxT}}</button>}<button (click)="edit(e)" [disabled]="busy()">{{'Редагувати'|aervyxT}}</button><button (click)="remove(e)" [disabled]="busy()">{{'Видалити'|aervyxT}}</button></div></div>}@empty{<p>{{'Немає записів.'|aervyxT}}</p>}</article></div>
+   <form class="panel" (ngSubmit)="save()"><h2>{{(form().id?'Редагувати запис':'Новий запис')|aervyxT}}</h2>
+   <div class="split"><label>{{'Дата'|aervyxT}}<input type="date" name="day" required [ngModel]="form().day" (ngModelChange)="patch({day:$event})"></label><label>{{'Тип запису'|aervyxT}}<select name="kind" [ngModel]="form().kind" (ngModelChange)="patch({kind:$event})"><option value="task">{{'Завдання'|aervyxT}}</option><option value="journal">{{'Щоденник'|aervyxT}}</option></select></label></div>
+   <label>{{'Назва'|aervyxT}}<input name="title" required maxlength="100" [ngModel]="form().title" (ngModelChange)="patch({title:$event})"></label>
+   <label>{{'Опис'|aervyxT}}<textarea name="text" maxlength="1000" rows="4" [ngModel]="form().text" (ngModelChange)="patch({text:$event})"></textarea></label>
+   <label>{{'Хвилини навчання'|aervyxT}}<input type="number" name="minutes" min="0" max="1440" step="1" required [ngModel]="form().minutes" (ngModelChange)="patch({minutes:$event})"></label>
+   <div class="row"><button class="active" type="submit" [disabled]="busy()||!form().title.trim()">{{'Зберегти'|aervyxT}}</button><button type="button" (click)="reset()" [disabled]="busy()">{{'Скасувати'|aervyxT}}</button></div></form>
+  }
+ }
+ @case('feedback'){
+  <p>{{'Поділись відгуком про зручність сайту. Не додавай особисті дані.'|aervyxT}}</p>
+  @if(user()){
+   <form class="panel" (ngSubmit)="submitFeedback()"><h2>{{'Новий відгук'|aervyxT}}</h2><label>{{'Оцінка'|aervyxT}}<select name="rating" [(ngModel)]="rating">@for(n of [1,2,3,4,5];track n){<option [ngValue]="n">{{n}} / 5</option>}</select></label><label>{{'Відгук'|aervyxT}}<textarea name="feedback" required maxlength="1000" rows="4" [(ngModel)]="feedbackText"></textarea></label><label class="check"><input name="consent" type="checkbox" [(ngModel)]="consent">{{'Дозволяю публікацію відгуку та мого імені після модерації.'|aervyxT}}</label><button class="active" [disabled]="busy()||!feedbackText.trim()" type="submit">{{'Надіслати на модерацію'|aervyxT}}</button></form>
+   <article class="panel"><h2>{{'Мої відгуки'|aervyxT}}</h2>@for(f of mine();track f.id){<div class="entry"><small>{{status(f.status)|aervyxT}} · {{f.rating}} / 5</small><p>{{f.text}}</p><button (click)="deleteFeedback(f)" [disabled]="busy()">{{'Видалити'|aervyxT}}</button></div>}@empty{<p>{{'Немає записів.'|aervyxT}}</p>}</article>
+   @if(user()?.role==='admin'){<article class="panel"><h2>{{'Модерація відгуків'|aervyxT}}</h2>@for(f of moderation();track f.id){<div class="entry"><strong>{{f.author}}</strong><small>{{status(f.status)|aervyxT}} · {{f.rating}} / 5</small><p>{{f.text}}</p>@if(!f.consent){<p>{{'Згоди на публікацію немає.'|aervyxT}}</p>}<div class="row"><button class="active" [disabled]="busy()||!f.consent||f.status==='approved'" (click)="moderate(f,'approved')">{{'Опублікувати'|aervyxT}}</button><button [disabled]="busy()||f.status==='rejected'" (click)="moderate(f,'rejected')">{{'Приховати / відхилити'|aervyxT}}</button></div></div>}@empty{<p>{{'Немає записів.'|aervyxT}}</p>}</article>}
+  }@else{<a routerLink="/account">{{'Увійти'|aervyxT}}</a>}
+  <article class="panel"><h2>{{'Опубліковані відгуки'|aervyxT}}</h2>@for(f of published();track f.id){<div class="entry"><strong>{{f.author}}</strong><small>{{f.rating}} / 5</small><p>{{f.text}}</p></div>}@empty{<p>{{'Немає записів.'|aervyxT}}</p>}</article>
+ }
+ @case('release'){
+  <article class="panel"><h2>{{'Офлайн-словник'|aervyxT}}</h2><p>{{'Завантаж файл HTML і відкривай без інтернету. Особисті дані не зберігаються в офлайн-файлі.'|aervyxT}}</p><div class="row"><a class="button active" href="aervyx-offline/index.html" download="AERVYX-Glossary.html">{{'Завантажити словник'|aervyxT}}</a><a class="button" href="aervyx-offline/index.html">{{'Відкрити словник'|aervyxT}}</a></div></article>
+  <article class="panel"><h2>{{'Версія сайту'|aervyxT}}</h2><p>{{version}}</p><button (click)="checkRelease()" [disabled]="busy()">{{'Перевірити оновлення'|aervyxT}}</button>
+  @if(release();as r){<p>{{(r.version===version?'Версія збігається':'На сервері інша версія')|aervyxT}}: {{r.version}}</p><ul>@for(n of r.notes;track $index){<li lang="uk">{{n}}</li>}</ul><small>{{'Оновлення застосунку встановлюються окремо.'|aervyxT}}</small>}</article>
+ }
+ }
+ }
+</main>

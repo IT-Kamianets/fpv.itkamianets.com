@@ -1,0 +1,66 @@
+<section class="notebook">
+ <header class="head"><div><a routerLink="/dashboard">{{'← Моя панель'|aervyxT}}</a><h1>{{'Мої конспекти'|aervyxT}}</h1></div>
+  @if(phase()==='ready'){<button class="primary" type="button" [disabled]="busy()||saving()||(listing()?.total??0)>=100" (click)="create()">+ {{'Нова нотатка'|aervyxT}}</button>}
+ </header>
+ @if(problem()){<p class="alert" role="alert">{{problem()|aervyxT}}</p>}
+ @if(notice()){<p class="success" role="status">{{notice()|aervyxT}}</p>}
+ @if(phase()==='loading'){<p role="status">{{'Завантаження…'|aervyxT}}</p>}
+ @else if(phase()==='guest'){<article class="panel"><h2>{{'Твій особистий зошит'|aervyxT}}</h2><p>{{'Увійди в акаунт, щоб створювати приватні нотатки.'|aervyxT}}</p><a class="primary" routerLink="/account">{{'Увійти'|aervyxT}} →</a></article>}
+ @else if(phase()==='offline'){<article class="panel"><h2>{{'Сервер недоступний'|aervyxT}}</h2><p>{{'Для збереження нотаток потрібне підключення до сервера акаунтів.'|aervyxT}}</p><button type="button" (click)="load()">{{'Спробувати ще раз'|aervyxT}}</button></article>}
+ @else if(listing();as list){
+  <p class="muted">{{'Нотатки не публікуються у спільноті. Вони збережені у твоєму акаунті.'|aervyxT}}</p>
+  @if(preferredTitle()){<p class="hint">{{'Конспект до уроку'|aervyxT}}: <strong lang="uk">{{preferredTitle()}}</strong> <button type="button" (click)="preferredLesson.set('')">{{'Очистити'|aervyxT}}</button></p>}
+  <div class="notebook-layout">
+   <aside class="panel sidebar">
+    <div class="head"><h2>{{'Нотатки'|aervyxT}}</h2><small>{{list.total}} / 100</small></div>
+    <label for="notes-search">{{'Пошук по нотатках'|aervyxT}}</label><input id="notes-search" type="search" maxlength="120" [value]="query()" (input)="setQuery($any($event.target).value)" [placeholder]="'Назва або текст'|aervyxT">
+    <label for="notes-filter">{{'Папки'|aervyxT}}</label><select id="notes-filter" [value]="filter()" (change)="filter.set($any($event.target).value)"><option value="all">{{'Усі'|aervyxT}}</option><option value="none">{{'Без папки'|aervyxT}}</option>@for(f of list.folders;track f.id){<option [value]="f.id">{{f.name}}</option>}</select>
+    <details class="folders"><summary>{{'Керування папками'|aervyxT}} ({{list.folders.length}} / 30)</summary>
+     <label for="folder-name">{{'Назва папки'|aervyxT}}</label><input id="folder-name" maxlength="60" [value]="folderName()" (input)="folderName.set($any($event.target).value)">
+     <div class="actions"><button type="button" [disabled]="busy()||saving()||dirty()||!folderName().trim()||list.folders.length>=30" (click)="folderAction('create')">{{'Створити'|aervyxT}}</button>
+      @if(selectedFolder()){<button type="button" [disabled]="busy()||saving()||dirty()||!folderName().trim()" (click)="folderAction('rename')">{{'Перейменувати'|aervyxT}}</button><button type="button" class="danger" [disabled]="busy()||saving()||dirty()" (click)="folderAction('delete')">{{'Видалити папку'|aervyxT}}</button>}
+     </div>
+    </details>
+    <div class="note-list" aria-live="polite">
+     @if(searching()){<p class="muted">{{'Пошук…'|aervyxT}}</p>}
+     @for(n of visible();track n.id){
+      <button class="note-row" type="button" [class.active]="n.id===selected()?.id" [attr.aria-pressed]="n.id===selected()?.id" [disabled]="busy()||saving()" (click)="open(n)">
+       <strong>{{n.title}}</strong><small>{{nameOf(n.folderId)}} · {{date(n.updated)}}</small><span>{{n.preview}}</span>
+      </button>
+     }@empty{<p class="muted">{{'Немає нотаток за цим фільтром.'|aervyxT}}</p>}
+    </div>
+    <button class="full" type="button" [disabled]="busy()||saving()" (click)="exportAll()">{{'Експорт збережених нотаток (JSON)'|aervyxT}}</button>
+   </aside>
+   <article class="panel editor">
+    @if(draft();as d){
+     <div class="head">
+      <h2>{{'Редактор'|aervyxT}}</h2>
+      @if(saving()){<span class="muted" role="status">{{'Збереження…'|aervyxT}}</span>}
+      @else if(conflict()){<span class="danger" role="status">{{'Конфлікт версій'|aervyxT}}</span>}
+      @else if(dirty()){<span class="muted" role="status">{{'Не збережено'|aervyxT}}</span>}
+      @else{<span class="saved" role="status">✓ {{'Збережено'|aervyxT}}</span>}
+     </div>
+     @if(conflict()){
+      <div class="alert"><p>{{'Запис на сервері змінився або видалений. Твоя чернетка не втрачена.'|aervyxT}}</p><div class="actions"><button type="button" [disabled]="busy()||saving()" (click)="reload()">{{'Відкрити серверну версію'|aervyxT}}</button><button type="button" [disabled]="busy()||saving()||!d.title.trim()" (click)="copyDraft()">{{'Зберегти як копію'|aervyxT}}</button></div></div>
+     }
+     <label for="note-title">{{'Назва'|aervyxT}}</label><input id="note-title" maxlength="120" required [disabled]="busy()" [value]="d.title" (input)="update('title',$any($event.target).value)">
+     <div class="fields">
+      <div><label for="note-folder">{{'Папка'|aervyxT}}</label><select id="note-folder" [disabled]="busy()" [value]="d.folderId??''" (change)="update('folderId',$any($event.target).value||null)"><option value="">{{'Без папки'|aervyxT}}</option>@for(f of list.folders;track f.id){<option [value]="f.id">{{f.name}}</option>}</select></div>
+      <div><label for="note-lesson">{{'Прив’язаний урок'|aervyxT}}</label><select id="note-lesson" [disabled]="busy()" [value]="d.lessonKey" (change)="update('lessonKey',$any($event.target).value)"><option value="">{{'Без уроку'|aervyxT}}</option>@if(linkMissing()){<option [value]="d.lessonKey">{{'Урок недоступний'|aervyxT}}</option>}@for(l of catalog();track lessonKey(l)){<option [value]="lessonKey(l)" lang="uk">{{l.title}}</option>}</select></div>
+     </div>
+     @if(d.lessonKey&&!linkMissing()){<a [routerLink]="['/']" [queryParams]="{course:d.lessonKey.split(':')[0],lesson:d.lessonKey.split(':')[1]}">{{'Відкрити урок'|aervyxT}} →</a>}
+     <label for="note-body">{{'Текст конспекту'|aervyxT}}</label><textarea id="note-body" maxlength="5000" rows="14" [disabled]="busy()" [value]="d.body" (input)="update('body',$any($event.target).value)" [placeholder]="'Запиши свої думки…'|aervyxT"></textarea>
+     <div class="head muted"><span>{{d.body.length}} / 5000</span><span>{{'Автозбереження після паузи'|aervyxT}}</span></div>
+     <div class="actions">
+      <button class="primary" type="button" [disabled]="busy()||saving()||conflict()||!dirty()||!d.title.trim()" (click)="save()">{{'Зберегти'|aervyxT}}</button>
+      <button type="button" (click)="exportNote()">{{'Експорт TXT'|aervyxT}}</button>
+      <button type="button" [disabled]="busy()||saving()" (click)="reload()">{{'Оновити'|aervyxT}}</button>
+      <button class="danger" type="button" [disabled]="busy()||saving()||dirty()||conflict()" (click)="remove()">{{'Видалити'|aervyxT}}</button>
+     </div>
+    }@else{
+     <div class="empty"><h2>{{'Твій особистий зошит'|aervyxT}}</h2><p>{{'Відкрий нотатку зі списку або створи нову.'|aervyxT}}</p><button class="primary" type="button" [disabled]="busy()||list.total>=100" (click)="create()">{{'Нова нотатка'|aervyxT}}</button></div>
+    }
+   </article>
+  </div>
+ }
+</section>

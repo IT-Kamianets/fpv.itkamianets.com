@@ -1,0 +1,16 @@
+:host{display:block;margin:16px 0;color:var(--aer-text)}*{box-sizing:border-box}
+.atlas{background:var(--aer-panel);border:1px solid var(--aer-line);border-radius:14px;padding:clamp(14px,3vw,24px)}header{display:grid;grid-template-columns:minmax(0,1fr) minmax(140px,30%);gap:18px;align-items:start}h2{margin:0 0 10px;font-size:clamp(20px,4vw,28px)}h3{margin:0 0 10px;font-size:18px;color:var(--aer-accent)}p{line-height:1.66;margin:8px 0;overflow-wrap:anywhere}
+figure{margin:0;min-width:0}figure img{max-width:100%;width:100%;height:160px;object-fit:contain;background:#f3f3f3;border-radius:9px}figcaption,.muted{font-size:12px;color:var(--aer-muted);line-height:1.5}
+section{margin-top:20px;padding-top:18px;border-top:1px solid var(--aer-line)}.types,.brands{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:10px}.types>div,.brands>div{background:var(--aer-card);border:1px solid var(--aer-line);border-radius:10px;padding:12px;min-width:0}
+.types p,.brands p{font-size:14px}dl{margin:0}dl>div{display:grid;grid-template-columns:minmax(90px,25%) minmax(0,1fr);gap:10px;padding:10px 0;border-bottom:1px solid var(--aer-line)}dt{font-weight:700;color:var(--aer-accent);overflow-wrap:anywhere}dd{margin:0;line-height:1.5;overflow-wrap:anywhere}a{color:var(--aer-link);overflow-wrap:anywhere}button{display:block;width:100%;text-align:left;background:var(--aer-card);border:1px solid var(--aer-line);border-radius:8px;color:var(--aer-text);font:inherit;padding:12px;min-height:44px;margin:8px 0;cursor:pointer}button.selected{border-color:var(--aer-accent);background:var(--aer-accent-bg)}button:focus-visible,a:focus-visible{outline:2px solid var(--aer-accent)}.feedback{color:var(--aer-warning)}.feedback.good{color:var(--aer-accent)}
+@media(max-width:640px){header,.types,.brands{grid-template-columns:1fr}figure img{height:180px}dl>div{grid-template-columns:1fr;gap:4px}}
+
+.atlas-head{align-items:start}
+.atlas-head app-academy-photo-gallery{min-width:0;max-width:100%}
+.photo-unavailable{border:1px dashed var(--aer-line);padding:16px;border-radius:10px;color:var(--aer-muted)}
+.kind,.atlas-detail{border:1px solid var(--aer-line);border-radius:10px;background:var(--aer-card);margin:8px 0;overflow:hidden}
+.kind summary,.atlas-detail summary{padding:12px;font-weight:700;cursor:pointer;min-height:44px}
+.kind-body,.atlas-detail dl,.atlas-detail .brands,.atlas-detail>p{padding:0 12px 10px}
+.kind-body app-academy-photo-gallery{max-width:360px}
+.small{font-size:13px}.atlas-detail{margin-top:14px}
+@media(max-width:600px){.atlas-head{display:block}.types{grid-template-columns:1fr}.atlas-head app-academy-photo-gallery{max-width:100%}.atlas{padding:12px}.atlas-detail dl>div{display:block}}
