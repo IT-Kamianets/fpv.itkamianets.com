@@ -1,0 +1,11 @@
+{
+  "mode": "firebase",
+  "firebase": {
+    "apiKey": "AIzaSyD1P27H21Od3z3PldLyMfr7_rUBS8mwegU",
+    "authDomain": "aervyx-academy.firebaseapp.com",
+    "projectId": "aervyx-academy",
+    "storageBucket": "aervyx-academy.firebasestorage.app",
+    "messagingSenderId": "87781717291",
+    "appId": "1:87781717291:web:5e08472ff17afd639f816e"
+  }
+}

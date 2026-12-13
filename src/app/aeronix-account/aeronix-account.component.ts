@@ -1,3 +1,5 @@
+import {backendConfig} from '../aervyx-firebase/backend-mode';
+import {profileApi} from '../aervyx-profile/profile-api';
 import {AervyxTranslatePipe} from '../aervyx-localization/preferences.service';
 import {AervyxAdminConsoleComponent} from '../aervyx-admin/admin-console.component';
 import {AervyxInboxComponent} from '../aervyx-admin/inbox.component';
@@ -21,6 +23,7 @@ type Section='account'|'exam'|'community'|'admin';
 export class AeronixAccountComponent{
  readonly section=(inject(ActivatedRoute).snapshot.data['section']??'account') as Section;
  readonly user=signal<User|null>(null);
+ readonly cloud=signal(false);
  readonly dashboard=signal<Dashboard|null>(null);
  readonly connected=signal<'checking'|'online'|'offline'>('checking');
  readonly busy=signal(false);
@@ -60,18 +63,11 @@ export class AeronixAccountComponent{
   return a;
  });
  constructor(){afterNextRender(()=>void this.refresh());}
- private async api<T>(path:string,body?:unknown):Promise<T>{
-  const res=await fetch('/api/aeronix'+path,body===undefined?{credentials:'same-origin',cache:'no-store'}:{method:'POST',headers:{'Content-Type':'application/json'},credentials:'same-origin',cache:'no-store',body:JSON.stringify(body)});
-  if(!(res.headers.get('content-type')||'').includes('application/json')){
-   throw new Error('Сервер AERVYX не підключено. Запусти локальний сервер за інструкцією.');
-  }
-  const data=await res.json();
-  if(!res.ok)throw new Error(data?.error||'Не вдалося виконати дію.');
-  return data as T;
- }
+ private api<T>(path:string,body?:unknown):Promise<T>{return profileApi<T>(path,body);}
  async refresh(){
   this.connected.set('checking');this.error.set('');
   try{
+   this.cloud.set((await backendConfig()).mode==='firebase');
    const info=await this.api<{user:User|null}>('/me');
    this.connected.set('online');this.user.set(info.user);
    if(info.user)await this.loadAccount();
@@ -79,7 +75,7 @@ export class AeronixAccountComponent{
    if(this.section==='community')await this.loadCommunity();
   }catch(e){this.connected.set('offline');this.error.set(this.describe(e));this.user.set(null);this.dashboard.set(null);}
  }
- private describe(e:unknown):string{return e instanceof Error&&e.message!=='Failed to fetch'?e.message:'Немає зʼєднання з локальним сервером AERVYX.';}
+ private describe(e:unknown):string{return e instanceof Error&&e.message!=='Failed to fetch'?e.message:'Немає зʼєднання з сервером AERVYX.';}
  profileNameChanged(displayName:string){
   this.user.update(u=>u?{...u,displayName}:null);
   this.dashboard.update(d=>d?{...d,user:{...d.user,displayName}}:null);
@@ -87,7 +83,7 @@ export class AeronixAccountComponent{
  private async loadAccount(){
   const d=await this.api<Dashboard>('/dashboard');this.dashboard.set(d);this.user.set(d.user);
   if(this.section==='community')this.myArticles.set((await this.api<{articles:Article[]}>('/my-articles')).articles);
-  if(this.section==='admin'&&d.user.role==='admin')this.pending.set((await this.api<{articles:Article[]}>('/admin/articles')).articles);
+  if(this.section==='admin'&&d.user.role==='admin'&&!this.cloud())this.pending.set((await this.api<{articles:Article[]}>('/admin/articles')).articles);
  }
  async onDraftSubmitted(){
   try{this.myArticles.set((await this.api<{articles:Article[]}>('/my-articles')).articles);}catch(e){this.error.set(this.describe(e));}

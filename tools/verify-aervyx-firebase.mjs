@@ -1,0 +1,14 @@
+import assert from 'node:assert/strict';
+import {existsSync,readFileSync} from 'node:fs';
+const read=f=>readFileSync(f,'utf8');
+for(const f of ['firebase.json','firestore.rules','src/assets/aervyx-firebase.json','src/assets/aervyx-cloud-education.json','src/app/aervyx-firebase/firebase-api.ts','src/app/aervyx-firebase/settings-center.component.ts','assets/AERVYX-clean-logo.png'])assert(existsSync(f),'Missing '+f);
+const config=JSON.parse(read('src/assets/aervyx-firebase.json'));assert(['local','firebase'].includes(config.mode));
+const rules=read('firestore.rules');
+assert(rules.includes("allow read,write: if false"));assert(rules.includes("request.auth.uid == uid"));assert(rules.includes("request.auth.token.admin == true"));assert(rules.includes("feedbackPublic"));assert(!/allow\s+(?:write|read,write)\s*:\s*if\s*true/.test(rules));
+assert(read('src/app/app.routes.ts').includes('AervyxSettingsCenterComponent'));
+assert(read('src/app/app.component.html').includes('aervyx-settings-button'));assert(!read('src/app/app.component.html').includes('<app-aervyx-language-picker'));
+assert(read('src/app/aervyx-profile/profile-api.ts').includes("config.mode==='firebase'"));
+assert(read('src/app/aeronix-account/aeronix-account.component.ts').includes('return profileApi<T>(path,body)'));
+const education=JSON.parse(read('src/assets/aervyx-cloud-education.json'));assert.equal(education.questions.length,8);
+const migration=read('tools/migrate-aervyx-firebase.mjs');assert(migration.includes('readOnly:true'));assert(migration.includes('randomBytes(32)'));assert(!migration.includes('password_hash'));
+console.log('OK: settings integration, backend adapter, explicit activation, migration source and rules structure. NOT a remote Firebase or emulator test.');

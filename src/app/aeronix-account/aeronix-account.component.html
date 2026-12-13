@@ -1,3 +1,4 @@
+<!-- aervyx-cloud-account-v1 -->
 <!-- aervyx-locale-v1 -->
 <section class="space">
  <header class="space-head">
@@ -10,7 +11,7 @@
   <a routerLink="/account" [class.active]="section==='account'">{{ 'Профіль' | aervyxT }}</a>
   <a routerLink="/exam" [class.active]="section==='exam'">{{ 'Іспит' | aervyxT }}</a>
   <a routerLink="/community" [class.active]="section==='community'">{{ 'Спільнота' | aervyxT }}</a>
-  <a routerLink="/security">{{ 'Безпека' | aervyxT }}</a>
+  <a [routerLink]="cloud()?'/settings':'/security'">{{ 'Безпека' | aervyxT }}</a>
   @if(user()?.role==='admin'){<a routerLink="/admin" [class.active]="section==='admin'">{{ 'Адмін' | aervyxT }}</a>}
  </nav>
  @if(error()){<p class="alert" role="alert">{{error()}}</p>}
@@ -19,7 +20,7 @@
  @else if(connected()==='offline'){
   <article class="panel">
    <h2>{{ 'Підключення до сервера' | aervyxT }}</h2>
-   <p>Профілі, прогрес і публікації працюють на локальному сервері AERVYX. Сам GitHub Pages не зберігає акаунти.</p>
+   <p>Сервер акаунтів недоступний. Відкриті матеріали залишаються доступними.</p>
    <button type="button" class="primary" (click)="refresh()">{{ 'Спробувати ще раз' | aervyxT }}</button>
    <a routerLink="/">{{ 'Повернутися до відкритих уроків →' | aervyxT }}</a>
   </article>
@@ -34,8 +35,8 @@
      <label for="password">{{ 'Пароль (щонайменше 12 символів)' | aervyxT }}</label><input id="password" type="password" [attr.autocomplete]="mode()==='register'?'new-password':'current-password'" minlength="12" maxlength="128" required [value]="password()" (input)="password.set($any($event.target).value)">
      <button class="primary full" type="submit" [disabled]="busy()">{{ (mode()==='register'?'Створити акаунт':'Увійти') | aervyxT }}</button>
     </form>
-    <p><a routerLink="/security">{{ 'Забув пароль? Відновити доступ →' | aervyxT }}</a></p>
-    <p class="muted">Профіль зберігається в локальній базі. Email не показується іншим користувачам.</p>
+    <p><a [routerLink]="cloud()?'/settings':'/security'">{{ 'Забув пароль? Відновити доступ →' | aervyxT }}</a></p>
+    <p class="muted">Email не показується іншим користувачам.</p>
    </article>
   } @else {
    @if(user();as u){
@@ -70,10 +71,10 @@
     </article>}
    }
    @if(section==='community'){
-    <app-aervyx-draft-editor (submitted)="onDraftSubmitted()"></app-aervyx-draft-editor>
+    @if(!cloud()){<app-aervyx-draft-editor (submitted)="onDraftSubmitted()"></app-aervyx-draft-editor>}@else{<p>Попередні матеріали збережено в особистому архіві. Нова публікація статей ще не перенесена.</p>}
     <article class="panel"><h2>Мої пропозиції</h2>@for(a of myArticles();track a.id){<div class="module"><div><strong>{{a.title}}</strong><p class="muted">{{label(a.status)}} @if(a.review){ · {{a.review}}}</p></div></div>}@empty{<p class="muted">Немає пропозицій.</p>}</article>
    }
-   @if(section==='admin'){
+   @if(section==='admin' && cloud()){<article class="panel"><h2>Firebase</h2><p>Модерація відгуків доступна в окремому розділі. Керування акаунтами — в Firebase Console.</p><a routerLink="/feedback">Відгуки про сайт →</a></article>}@else if(section==='admin'){
     @if(user()?.role==='admin'){
      <app-aervyx-admin-console></app-aervyx-admin-console>
      <article class="panel"><h2>Черга на модерацію</h2><p class="muted">Перевіряй походження матеріалу, право публікації, достовірність, приватність і безпечність. Схвалення одразу робить його видимим у спільноті.</p></article>

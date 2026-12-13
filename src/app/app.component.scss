@@ -42,3 +42,5 @@
 .aervyx-global-search {display:inline-flex; align-items:center; justify-content:center; gap:6px; min-height:44px; padding:8px 12px; border-radius:10px; border:1px solid var(--aer-line); color:var(--aer-text); background:var(--aer-panel); text-decoration:none; flex-shrink:0; margin-left:auto; font-size:14px}
 .aervyx-global-search.active,.aervyx-global-search:hover {color:var(--aer-accent);border-color:var(--aer-accent-line)}
 @media(max-width:550px){.aervyx-global-search{width:44px;padding:8px}.aervyx-global-search span{display:none}.topbar{gap:8px}.theme-toggle .theme-label{display:none}.theme-toggle{padding:8px;min-width:44px}}
+
+.aervyx-settings-button{text-decoration:none;display:inline-flex;align-items:center;min-height:44px}

@@ -8,13 +8,9 @@
   <a routerLink="/search" routerLinkActive="active" class="aervyx-global-search" [attr.aria-label]="'Пошук та бібліотека' | aervyxT">
     <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></svg><span>{{ 'Пошук' | aervyxT }}</span>
   </a>
-  <button type="button" class="theme-toggle" (click)="toggleTheme()"
-    [attr.aria-label]="(theme() === 'dark' ? 'Світла тема' : 'Темна тема') | aervyxT">
-    <span aria-hidden="true">{{theme() === 'dark' ? '☀' : '☾'}}</span>
-    <span class="theme-label">{{ (theme() === 'dark' ? 'Світла' : 'Темна') | aervyxT }}</span>
-  </button>
+  <a routerLink="/settings" routerLinkActive="active" class="theme-toggle aervyx-settings-button" [attr.aria-label]="'Параметри'|aervyxT"><span aria-hidden="true">⚙</span><span class="theme-label">{{'Параметри'|aervyxT}}</span></a>
 </header>
-<app-aervyx-language-picker></app-aervyx-language-picker>
+
 <main id="academy-main"><router-outlet></router-outlet></main>
 <app-aeronix-support></app-aeronix-support>
 <footer class="footer">

@@ -1,3 +1,6 @@
+import {backendConfig} from './aervyx-firebase/backend-mode';
+import {inject} from '@angular/core';
+import {Router} from '@angular/router';
 import { Routes } from '@angular/router';
 import { buildRouteMeta } from '@wawjs/ngx-default';
 import { companyProfile } from './feature/company/company.data';
@@ -83,13 +86,14 @@ export const routes: Routes = [
   },
   {
     path: 'security',
+    canActivate: [() => { const router=inject(Router); return backendConfig().then(c=>c.mode==='firebase'?router.createUrlTree(['/settings']):true).catch(()=>true); }],
     title: 'Безпека акаунта | AERVYX',
     loadComponent: () => import('./aervyx-security/security.component').then(m=>m.AervyxSecurityComponent),
   },
   {
     path: 'settings',
     title: 'AERVYX | Settings',
-    loadComponent: () => import('./aervyx-localization/settings.component').then(m=>m.AervyxSettingsComponent),
+    loadComponent: () => import('./aervyx-firebase/settings-center.component').then(m=>m.AervyxSettingsCenterComponent),
   },
   {
     path: 'dashboard',
