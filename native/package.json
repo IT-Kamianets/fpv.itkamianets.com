@@ -1,0 +1,26 @@
+{
+  "name": "aervyx-2",
+  "version": "2.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node build.mjs",
+    "start": "node serve.mjs",
+    "test": "node --test tools/native-check.mjs",
+    "check": "tsc --noEmit",
+    "verify": "npm run check && npm run build && npm test"
+  },
+  "dependencies": {
+    "@angular/core": "^20.3.0",
+    "@angular/common": "^20.3.0",
+    "@angular/platform-browser": "^20.3.0",
+    "@angular/compiler": "^20.3.0",
+    "rxjs": "^7.8.2",
+    "zone.js": "^0.15.1",
+    "three": "^0.180.0"
+  },
+  "devDependencies": {
+    "esbuild": "^0.25.0",
+    "typescript": "~5.9.2"
+  }
+}
