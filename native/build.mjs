@@ -11,3 +11,17 @@ const summary=releaseSource.match(/RELEASE_SUMMARY='([^']+)'/)?.[1];
 if(!Number.isSafeInteger(version)||!summary)throw Error('Invalid release metadata');
 await writeFile('web/release.json',JSON.stringify({version,summary}));
 
+
+// AERVYX CACHE VERSION
+const { createHash } = await import('node:crypto');
+let html = await readFile('web/index.html', 'utf8');
+
+for (const file of ['main.js', 'styles.css']) {
+    const hash = createHash('sha256')
+        .update(await readFile('web/' + file))
+        .digest('hex').slice(0, 12);
+
+    html = html.replace('./' + file, './' + file + '?v=' + hash);
+}
+
+await writeFile('web/index.html', html);
