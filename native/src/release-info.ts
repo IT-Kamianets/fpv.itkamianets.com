@@ -1,5 +1,5 @@
-export const RELEASE_VERSION=35;
-export const RELEASE_SUMMARY='Офлайн-академія для Android і Windows; AI у розробці';
+export const RELEASE_VERSION=36;
+export const RELEASE_SUMMARY='Вебакаунт AERVYX; офлайн-академія без AI';
 export function checkRelease(raw:unknown,current=RELEASE_VERSION){
  if(!raw||typeof raw!=='object')throw Error('Некоректні дані версії.');
  const v=raw as {version?:unknown;summary?:unknown};

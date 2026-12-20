@@ -19,16 +19,21 @@ jobs:
                   node-version: '24'
 
             - name: Install dependencies
+              working-directory: native
               run: npm ci
 
             - name: Rebuild lightningcss
-              run: npm rebuild lightningcss
+              run: echo 'Using AERVYX native build'
 
             - name: Build Angular app
-              run: npm run build
+              working-directory: native
+              run: npm run verify
 
             - name: Copy CNAME file
-              run: cp CNAME dist/app/browser/
+              run: |
+                  mkdir -p dist/app/browser
+                  cp -a native/web/. dist/app/browser/
+                  cp CNAME dist/app/browser/
 
             - name: Add SPA fallback for GitHub Pages route reload
               run: cp dist/app/browser/index.html dist/app/browser/404.html

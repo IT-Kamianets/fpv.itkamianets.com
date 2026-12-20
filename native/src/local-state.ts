@@ -10,7 +10,7 @@ import {GAME_IDS,LEVEL_IDS,validSession,validTrainingLayout} from './training-ce
 export const PREFIX='aervyx2:';
 export const MAX_BACKUP=4*1024*1024;
 const parts=['frame','motors','props','board','esc','camera','vtx','rx','antenna','battery'];
-const routes=['home','academy','assistant','lab','builder','electronics-lab','soldering-lab','workshop','sandbox','training','garage','projects','notes','knowledge','profile','settings','study-studio'];
+const routes=['home','academy','assistant','lab','builder','electronics-lab','soldering-lab','workshop','sandbox','training','garage','projects','notes','knowledge','account','profile','settings','study-studio'];
 const obj=(v:any):v is Record<string,any>=>!!v&&typeof v==='object'&&!Array.isArray(v);
 const str=(v:any):v is string=>typeof v==='string';
 const num=(v:any):v is number=>Number.isFinite(v);
