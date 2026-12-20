@@ -97,8 +97,9 @@ import {TREE_FOLDERS,TREE_PAGE_COPY} from './knowledge-map';
 import {cleanProgress,dailyBonus,levelInfo,AVATARS} from './progression-model';
 import type {ProgressData} from './progression-model';
 import type {TrainingSession} from './training-center';
-const NAV=[{id:'home',icon:'⌂',name:'Головна',sub:''},{id:'academy',icon:'◈',name:'Академія',sub:''},{id:'assistant',icon:'✦',name:'AERVYX AI',sub:''},{id:'lab',icon:'⬡',name:'3D Explorer',sub:''},{id:'builder',icon:'◇',name:'Builder',sub:''},{id:'electronics-lab',icon:'∿',name:'Electronics Lab',sub:''},{id:'soldering-lab',icon:'◉',name:'Soldering Lab',sub:''},{id:'workshop',icon:'⚒',name:'Майстерня',sub:''},{id:'sandbox',icon:'♧',name:'Експерименти',sub:''},{id:'training',icon:'◎',name:'Тренажери',sub:''},{id:'garage',icon:'▣',name:'Мій гараж',sub:''},{id:'projects',icon:'▱',name:'Проєкти',sub:''},{id:'notes',icon:'▤',name:'Нотатки',sub:''},{id:'study-studio',icon:'✎',name:'Студія матеріалів',sub:''},{id:'knowledge',icon:'▥',name:'База знань',sub:''},{id:'profile',icon:'◉',name:'Профіль',sub:''},{id:'settings',icon:'⚙',name:'Налаштування',sub:''}];
+const NAV=[{id:'home',icon:'⌂',name:'Головна',sub:''},{id:'academy',icon:'◈',name:'Академія',sub:''},{id:'assistant',icon:'✦',name:'AERVYX AI',sub:''},{id:'lab',icon:'⬡',name:'3D Explorer',sub:''},{id:'builder',icon:'◇',name:'Builder',sub:''},{id:'electronics-lab',icon:'∿',name:'Electronics Lab',sub:''},{id:'soldering-lab',icon:'◉',name:'Soldering Lab',sub:''},{id:'workshop',icon:'⚒',name:'Майстерня',sub:''},{id:'sandbox',icon:'♧',name:'Експерименти',sub:''},{id:'training',icon:'◎',name:'Тренажери',sub:''},{id:'garage',icon:'▣',name:'Мій гараж',sub:''},{id:'projects',icon:'▱',name:'Проєкти',sub:''},{id:'notes',icon:'▤',name:'Нотатки',sub:''},{id:'study-studio',icon:'✎',name:'Студія матеріалів',sub:''},{id:'knowledge',icon:'▥',name:'База знань',sub:''},{id:'profile',icon:'◉',name:'Профіль',sub:''},{id:'account',icon:'◎',name:'Обліковий запис',sub:''},{id:'settings',icon:'⚙',name:'Налаштування',sub:''}];
 import {StudyStudio} from './study-studio';
+import {AervyxAccount} from './account';
 import type {StudyMaterial} from './study-materials';
 import {readWorkspaces,addWorkspace,switchWorkspace,mergeLearningProgress,Workspace,WORKSPACE_KEY} from './local-workspaces';
 import {writeActiveState,assertActiveWorkspace} from './workspace-guard';
@@ -106,7 +107,7 @@ import {parseSyncPayload,combineCompletions,syncError,normalizeCompletions} from
 import {RELEASE_VERSION,RELEASE_SUMMARY,checkRelease} from './release-info';
 import {readState as read,makeBackup,parseBackup,restoreBackup,MAX_BACKUP} from './local-state';
 import type {Backup} from './local-state';
-@Component({selector:'app-root',standalone:true,imports:[CommonModule,DroneView,ElectronicsLab,SolderingLab,AcademyExperiment,UavAwareness,TrainingCenter,ProgressionCenter,StudyStudio],templateUrl:'./app.html'})
+@Component({selector:'app-root',standalone:true,imports:[CommonModule,DroneView,ElectronicsLab,SolderingLab,AcademyExperiment,UavAwareness,TrainingCenter,ProgressionCenter,StudyStudio,AervyxAccount],templateUrl:'./app.html'})
 class App implements OnDestroy{
  private appCd=inject(ChangeDetectorRef);
  studyMaterials:StudyMaterial[]=read('studyMaterials',[]);
@@ -234,7 +235,7 @@ class App implements OnDestroy{
  scrollTreeMap(){document.getElementById('tree-map-anchor')?.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'})}
  openCatalog(){this.go('academy');this.academyCatalog=true;this.hubFilter='all';this.hubQuery=''}
   workspaceTabs:string[]=read('workspaceTabs',['home','academy','lab']); palette=false; commandQuery=''; commandIndex=0; theme=read('theme','jade'); compact=read('compact',false);
- navGroups=[{title:'РОБОЧИЙ ПРОСТІР',ids:['home','academy','assistant','lab','training']},{title:'ІНСТРУМЕНТИ',ids:['builder','electronics-lab','soldering-lab','workshop','sandbox','knowledge','garage','projects','notes','study-studio']},{title:'ОБЛІКОВИЙ ЗАПИС',ids:['profile','settings']}];
+ navGroups=[{title:'РОБОЧИЙ ПРОСТІР',ids:['home','academy','assistant','lab','training']},{title:'ІНСТРУМЕНТИ',ids:['builder','electronics-lab','soldering-lab','workshop','sandbox','knowledge','garage','projects','notes','study-studio']},{title:'ОБЛІКОВИЙ ЗАПИС',ids:['account','profile','settings']}];
  get workspaceItems(){return this.workspaceTabs.map(id=>NAV.find(n=>n.id===id)).filter(Boolean) as typeof NAV}
  groupItems(ids:string[]){return ids.map(id=>NAV.find(n=>n.id===id)).filter(Boolean) as typeof NAV}
  ensureTab(p:string){if(!this.workspaceTabs.includes(p)){this.workspaceTabs=[...this.workspaceTabs,p];this.save('workspaceTabs',this.workspaceTabs)}}
