@@ -1,0 +1,50 @@
+name: AERVYX Civil RC52 build
+on:
+  workflow_dispatch:
+  push:
+    branches: [aervyx-civil-rc52]
+    paths:
+      - 'aervyx-civil/**'
+      - '.github/workflows/aervyx-civil-rc52.yml'
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Test and build civilian web
+        working-directory: aervyx-civil
+        run: npm test
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.10.2'
+      - name: Install Android SDK components
+        run: sdkmanager "platforms;android-35" "build-tools;35.0.0"
+      - name: Build civilian Android app
+        run: gradle -p aervyx-civil/android :app:assembleDebug --no-daemon
+      - name: Verify APK archive and signature
+        run: |
+          apk=aervyx-civil/android/app/build/outputs/apk/debug/app-debug.apk
+          test -s "$apk"
+          unzip -tq "$apk"
+          "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose "$apk"
+          sha256sum "$apk"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: AERVYX-RC52-Civil-APK
+          path: aervyx-civil/android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v4
+        with:
+          name: AERVYX-RC52-Civil-Web
+          path: aervyx-civil/dist/
+          if-no-files-found: error
