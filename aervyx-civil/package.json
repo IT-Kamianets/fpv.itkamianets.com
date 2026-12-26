@@ -1,0 +1,10 @@
+{
+  "name": "aervyx-civil",
+  "version": "2.0.52",
+  "private": true,
+  "scripts": {
+    "start": "node serve.mjs",
+    "test": "node tools/release.mjs && node --test tests/check.cjs tests/runtime.cjs tests/serve-check.cjs",
+    "build": "node tools/release.mjs"
+  }
+}

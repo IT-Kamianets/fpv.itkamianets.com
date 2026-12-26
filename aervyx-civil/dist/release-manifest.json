@@ -1,0 +1,20 @@
+{
+  "version": "2.0-RC52-Civil",
+  "lessons": 80,
+  "modules": 9,
+  "practice": 80,
+  "questions": 80,
+  "sharedAssetHashes": {
+    ".nojekyll": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "app.js": "0073fa6f69841878b7f59a86b75377e802d5dded6e029571e3b805abd319f779",
+    "content.js": "95209d245d0012080726fb5cc26e2d045cdab751ddcd13d28bf0d3ae24433a55",
+    "icon-192.png": "d1701b0f9d0a7567af4c72d9a0f8186432d5888622cbd0221efec9a1816ba078",
+    "icon-512.png": "59579953fc0470bf75719068b0e32a8f8f519e6ad0e01844b05d9ded3618df5f",
+    "icon.svg": "e9d4ed7723a2382912f66c4bada9e9b28a59cdf6ec3bb37cd6252f1e722ffa97",
+    "index.html": "4df1419bf1d786a0ad4ce9460c926d4b26fe28e52a8a0ac464cd6b7cb03be3b3",
+    "manifest.webmanifest": "950cd22d207631619b20a0d222e6153676a2b82ce4797c3981f805de669764c3",
+    "offline.js": "d0519b61cf693d24842af6f4de89b26358b481cc44abade3dee2f6e8db07fbb8",
+    "styles.css": "6032c4aace018281d590b62d07e4f37b99af467ccdeb0be577247cec3c583192"
+  },
+  "androidBuildStatus": "source only; SDK required"
+}
