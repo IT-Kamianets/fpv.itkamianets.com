@@ -1,5 +1,16 @@
-const CACHE='aervyx-civil-rc52-v1';
-const ASSETS=['./index.html','./content.js','./app.js','./styles.css','./icon.svg','./manifest.webmanifest','./icon-192.png','./icon-512.png'];
-self.addEventListener('install',e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(ASSETS))));
-self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k.startsWith('aervyx-civil-')&&k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));
-self.addEventListener('fetch',e=>{if(e.request.method!=='GET')return;const url=new URL(e.request.url);if(url.origin!==self.location.origin)return;if(e.request.mode==='navigate'){e.respondWith(fetch(e.request).catch(()=>caches.match('./index.html')));return;}if(ASSETS.some(a=>new URL(a,self.location.href).href===url.href)){e.respondWith(caches.match(e.request).then(hit=>hit||fetch(e.request)));}});
+const key='aervyx38-9505924f34f2e8';
+const files=["aervyx.svg","assets/academy.pdf","assets/drone.glb","assets/electronics/irregular.webp","assets/electronics/joined.webp","assets/electronics/paired.webp","assets/electronics/round.webp","assets/firebase-config.json","assets/radio/amplitude.webp","assets/radio/bands.webp","assets/radio/noise.webp","assets/radio/polarization.webp","assets/radio/safety.webp","assets/radio/units.webp","assets/renders/all.webp","assets/renders/antenna.webp","assets/renders/battery.webp","assets/renders/board.webp","assets/renders/camera.webp","assets/renders/esc.webp","assets/renders/exploded.webp","assets/renders/frame.webp","assets/renders/motors.webp","assets/renders/props.webp","assets/renders/rx.webp","assets/renders/vtx.webp","assets/theory/coordinates.webp","assets/theory/energy.webp","assets/theory/frames.webp","assets/theory/frequency.webp","assets/theory/histogram.webp","assets/theory/interval.webp","assets/theory/logarithm.webp","assets/theory/measurements.webp","assets/theory/motion.webp","assets/theory/noise.webp","assets/theory/ohm.webp","assets/theory/polarization.webp","assets/theory/refraction.webp","assets/theory/rotation.webp","assets/theory/sampling.webp","assets/theory/scores.webp","assets/theory/sine.webp","assets/theory/spring.webp","auth-client.js","index.html","lab44.js","main.js","manifest.webmanifest","rc42.js","release.json","styles.css"];
+self.addEventListener('install',event=>event.waitUntil(caches.open(key).then(c=>c.addAll(files)).then(()=>self.skipWaiting())));
+self.addEventListener('activate',event=>event.waitUntil((async()=>{
+ for(const k of await caches.keys())if(k.startsWith('aervyx38-')&&k!==key)await caches.delete(k);
+ await self.clients.claim();
+})()));
+self.addEventListener('fetch',e=>{
+ const u=new URL(e.request.url);
+ if(u.origin!==location.origin||e.request.method!=='GET'||u.search||!files.includes(u.pathname.slice(1)||'index.html'))return;
+ e.respondWith((async()=>{
+ const c=await caches.open(key),path=u.pathname==='/'?'/index.html':u.pathname;
+ try{const resp=await fetch(e.request);if(resp.ok)await c.put(path,resp.clone());return resp}
+ catch{return await c.match(path)||Response.error()}
+ })());
+});
