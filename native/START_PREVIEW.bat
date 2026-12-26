@@ -1,11 +1,13 @@
 @echo off
+setlocal
 cd /d "%~dp0"
 where node >nul 2>nul
 if errorlevel 1 (
-  echo Node.js is required for browser preview only.
-  pause
-  exit /b 1
+  echo Node.js was not found. Opening the standalone preview instead.
+  start "" "%~dp0AERVYX-RC49.html"
+  exit /b
 )
-start "" powershell -NoProfile -Command "Start-Sleep -Seconds 2; Start-Process 'http://127.0.0.1:8080'"
+set PORT=8080
+set AERVYX_OPEN=1
 node serve.mjs
-pause
+if errorlevel 1 pause

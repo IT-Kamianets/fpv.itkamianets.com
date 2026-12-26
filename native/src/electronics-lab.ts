@@ -21,7 +21,7 @@ export class ElectronicsLab {
  @Input() done:string[]=[];
  @Output() completed=new EventEmitter<string>();
  @Output() theory=new EventEmitter<string>();
- tab:'bench'|'mark'|'meter'|'scope'|'visual'='bench'; voltage=4; resistance=4; mode:Mode='U'; frequency=1; amplitude=2; wave:Wave='sine'; span=1;
+ @Input() tab:'bench'|'mark'|'meter'|'scope'|'visual'='bench'; voltage=4; resistance=4; mode:Mode='U'; frequency=1; amplitude=2; wave:Wave='sine'; span=1;
  taskFeedback:Record<string,{text:string;ok:boolean}>={};
  sampleIndex=0; selectedAnswer=-1; visualFeedback='';
  samples=SAMPLES; modes:Mode[]=['U','I','R'];

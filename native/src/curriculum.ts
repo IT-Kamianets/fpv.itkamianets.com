@@ -1,3 +1,4 @@
+import {REVIEW49} from './lesson-review49';
 import {MATH_FOUNDATIONS} from './math-foundations';
 import {DEPTH} from './lesson-depth';
 import {ACADEMIC_EXPANSION} from './academic-expansion';
@@ -162,6 +163,12 @@ LESSONS.forEach((lesson,i)=>{const extra=DEPTH[i];if(extra){lesson.sections.push
 // Keep all existing sections, add two unique textbook sections per lesson.
 LESSONS.forEach((lesson,i)=>{const ext=EXTENSION[i];if(ext){lesson.extension=ext;lesson.sections.push({heading:ext.heading,body:ext.body},{heading:ext.heading2,body:ext.body2});lesson.time+=7;}});
 LESSONS.push(...ACADEMIC_EXPANSION,...UAV_AWARENESS_LESSONS,...MATH_FOUNDATIONS);
+// Preserve stable indexes and prior completion history. Every supplement has an explicit title guard.
+REVIEW49.forEach((review,i)=>{
+ const lesson=LESSONS[i];if(!lesson||lesson.title!==review.title)return;
+ if(i===17){const duplicate=lesson.sections.filter(x=>x.heading==='Дискретизація та квантування');if(duplicate.length>1)duplicate[1].heading='Квантування та похибка представлення';}
+ lesson.sections.push(review.section);lesson.quiz.push(review.quiz);lesson.time+=3;
+});
 export const SOURCES=[
  {title:'ДСНС — правила поведінки під час повітряної тривоги',use:'Цивільна безпека. https://bezpeka.dsns.gov.ua/materials/pravyla-povedinky-pid-chas-povitryanoyi-tryvohy'},
  {title:'ДСНС — мінна безпека після обстрілу',use:'Правила щодо підозрілих предметів та повідомлення служб. https://bezpeka.dsns.gov.ua/materials/minna-bezpeka-pislya-obstrilu-shcho-potribno-znaty'},

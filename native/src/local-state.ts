@@ -1,16 +1,17 @@
 // Local-only, versioned backup. No network, no arbitrary localStorage keys.
+import {valid38} from './check38';
 import {cleanProgress} from './progression-model';
 import {cleanVoice} from './voice-settings';
 import {validMaterials} from './study-materials';
 import {LESSONS} from './curriculum';
 import {ELECTRONICS_TASKS} from './electronics-lab';
-import {SOLDER_TASKS} from './soldering-lab';
+import {ARCHIVED_TASKS} from './archived-progress';
 import {GAME_IDS,LEVEL_IDS,validSession,validTrainingLayout} from './training-center';
 
 export const PREFIX='aervyx2:';
 export const MAX_BACKUP=4*1024*1024;
 const parts=['frame','motors','props','board','esc','camera','vtx','rx','antenna','battery'];
-const routes=['home','academy','assistant','lab','builder','electronics-lab','soldering-lab','workshop','sandbox','training','garage','projects','notes','knowledge','account','profile','settings','study-studio'];
+const routes=['home','academy','assistant','lab','builder','electronics-lab','workshop','sandbox','training','garage','projects','notes','knowledge','account','profile','settings','study-studio'];
 const obj=(v:any):v is Record<string,any>=>!!v&&typeof v==='object'&&!Array.isArray(v);
 const str=(v:any):v is string=>typeof v==='string';
 const num=(v:any):v is number=>Number.isFinite(v);
@@ -21,19 +22,21 @@ const strings=(v:any,options:readonly string[])=>array(v,x=>one(x,options));
 const model=(v:any)=>obj(v)&&str(v.name)&&strings(v.parts,parts)&&str(v.note)&&(v.id===null||int(v.id));
 const idsUnique=(v:any[])=>new Set(v.map(x=>x.id)).size===v.length;
 const fields:Record<string,(v:any)=>boolean>={
- progressData:obj, voiceConfig:obj, studyMaterials:validMaterials, renderQuality:v=>one(v,['auto','eco','high']),
+ practice38:valid38,
+ study37:v=>obj(v)&&int(v.last,0,64)&&array(v.done,x=>int(x,0,64))&&array(v.fav,x=>int(x,0,64))&&obj(v.notes)&&obj(v.results)&&Object.entries(v.notes).every(([k,x])=>/^(?:[0-9]|[1-5][0-9]|6[0-4])$/.test(k)&&str(x)&&x.length<=8000)&&Object.entries(v.results).every(([k,x])=>/^0[0-8]$/.test(k)&&int(x,0,1)),
+ motion40:v=>typeof v==="boolean",motion48:v=>typeof v==="boolean",progressData:obj, voiceConfig:obj, studyMaterials:validMaterials, renderQuality:v=>one(v,['auto','eco','high']),
  trainingHistory:v=>array(v,x=>validSession(x)&&int(x.at,0,8640000000000000)&&x.errors>=0&&x.hints>=0&&x.rounds>=0),
  trainingAwards:v=>strings(v,GAME_IDS.flatMap(g=>LEVEL_IDS.map(l=>g+':'+l))),
  trainingLayout:validTrainingLayout, trainingTotal:v=>int(v), reaction:v=>num(v)&&v>=0, memory:v=>int(v),
- solderDone:v=>strings(v,SOLDER_TASKS),electronicsDone:v=>strings(v,ELECTRONICS_TASKS),
+ solderDone:v=>strings(v,ARCHIVED_TASKS),electronicsDone:v=>strings(v,ELECTRONICS_TASKS),
  builderDraft:model, treeLayout:v=>one(v,['map','directory']),workspaceTabs:v=>strings(v,routes),
- theme:v=>one(v,['jade','ice','violet']),compact:v=>typeof v==='boolean',
+ theme:v=>one(v,['amber','jade','ice','violet']),compact:v=>typeof v==='boolean',
  learningProjects:v=>array(v,x=>obj(x)&&int(x.id)&&str(x.name)&&array(x.tasks,t=>obj(t)&&str(t.label)&&typeof t.done==='boolean'))&&idsUnique(v),
  componentNotes:v=>obj(v)&&Object.entries(v).every(([k,val])=>parts.includes(k)&&str(val)),
  readSize:v=>int(v,16,24),lastLesson:v=>int(v,-1,LESSONS.length-1),notes:str,
  reviewed:v=>strings(v,parts),name:str,
  completed:v=>array(v,x=>int(x,0,LESSONS.length-1)),
- garage:v=>array(v,x=>obj(x)&&int(x.id)&&str(x.name)&&str(x.type)&&str(x.date)&&(x.parts===undefined||strings(x.parts,parts))&&(x.note===undefined||str(x.note)))&&idsUnique(v),
+ garage:v=>array(v,x=>obj(x)&&int(x.id)&&str(x.name)&&str(x.type)&&str(x.date)&&(x.archived===undefined||typeof x.archived==="boolean")&&(x.parts===undefined||strings(x.parts,parts))&&(x.note===undefined||str(x.note)))&&idsUnique(v),
  electronicsJournal:v=>array(v,x=>obj(x)&&one(x.mode,['U','I','R'])&&str(x.value)&&str(x.unit)&&num(x.v)&&num(x.r))
 };
 export const STATE_KEYS=Object.keys(fields);

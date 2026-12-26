@@ -4,7 +4,7 @@ import {ProgressData,DayTask,cleanProgress,LEVELS,AVATARS,DAILY,todayKey,datesBe
 @Component({selector:'progression-center',standalone:true,imports:[CommonModule],templateUrl:'./progression-center.html'})
 export class ProgressionCenter implements OnInit,OnDestroy{
  @Input() name='Нікіта'; @Input() data:ProgressData=cleanProgress(null);
- @Input() stats={lessons:0,lessonTotal:0,electronics:0,electronicsTotal:0,solder:0,solderTotal:0,models:0,sessions:0,gameLevels:0,reaction:0,memory:0,baseXp:0,lessonXp:0,electronicsXp:0,solderXp:0,garageXp:0,trainingXp:0,legacyGameXp:0};
+ @Input() stats={lessons:0,lessonTotal:0,electronics:0,electronicsTotal:0,models:0,sessions:0,gameLevels:0,reaction:0,memory:0,baseXp:0,lessonXp:0,electronicsXp:0,archivedXp:0,garageXp:0,trainingXp:0,legacyGameXp:0};
  @Output() dataChange=new EventEmitter<ProgressData>(); @Output() nameChange=new EventEmitter<string>(); @Output() navigate=new EventEmitter<string>();
  levels=LEVELS;avatars=AVATARS;tasks=DAILY;tab='overview';filter='all';today=todayKey();selectedDate=this.today;status=''; editing=false; draftName='';draftAvatar='jade';draftGoal='';draftTarget=3;private timer?:ReturnType<typeof setInterval>;
  tabs=[{id:'overview',title:'Огляд',icon:'▤'},{id:'achievements',title:'Досягнення',icon:'◇'},{id:'journal',title:'Щоденник',icon:'✎'},{id:'settings',title:'Профіль і цілі',icon:'⚙'}];
@@ -21,8 +21,8 @@ export class ProgressionCenter implements OnInit,OnDestroy{
  get day(){return this.data.days[this.selectedDate]||emptyDay()}get todayCount(){return claimedCount(this.data.days[this.today])}get todayXp(){return dayXp(this.data.days[this.today])}
  get calendar(){return datesBefore(this.today,14).map(key=>({key,label:dayLabel(key),count:claimedCount(this.data.days[key]),xp:dayXp(this.data.days[key])}))}
  get dateOptions(){return [...new Set([...Object.keys(this.data.days),...datesBefore(this.today,14)])].filter(k=>k<=this.today).sort().reverse()}
- get breakdown(){return [{name:'Уроки',value:this.stats.lessonXp},{name:'Electronics Lab',value:this.stats.electronicsXp},{name:'Soldering Lab',value:this.stats.solderXp},{name:'Гараж',value:this.stats.garageXp},{name:'Ігри',value:this.stats.trainingXp+this.stats.legacyGameXp},{name:'Особистий щоденник',value:this.bonus}]}
- get sections(){const s=this.stats;return [{title:'Академія',icon:'◈',done:s.lessons,total:s.lessonTotal,page:'academy'},{title:'Electronics Lab',icon:'∿',done:s.electronics,total:s.electronicsTotal,page:'electronics-lab'},{title:'Soldering Lab',icon:'◉',done:s.solder,total:s.solderTotal,page:'soldering-lab'},{title:'Ігри',icon:'◎',done:s.gameLevels,total:15,page:'training'}]}
+ get breakdown(){return [{name:'Уроки',value:this.stats.lessonXp},{name:'Electronics Lab',value:this.stats.electronicsXp},{name:'Попередні активності',value:this.stats.archivedXp},{name:'Гараж',value:this.stats.garageXp},{name:'Ігри',value:this.stats.trainingXp+this.stats.legacyGameXp},{name:'Особистий щоденник',value:this.bonus}]}
+ get sections(){const s=this.stats;return [{title:'Академія',icon:'◈',done:s.lessons,total:s.lessonTotal,page:'academy'},{title:'Electronics Lab',icon:'∿',done:s.electronics,total:s.electronicsTotal,page:'electronics-lab'},{title:'Ігри',icon:'◎',done:s.gameLevels,total:15,page:'training'}]}
  percent(done:number,total:number){return total?Math.min(100,Math.round(done/total*100)):0}
  dateLabel(k:string){return dayLabel(k)+'.'+k.slice(0,4)}
  selectTab(id:string){this.refreshDate();this.tab=id;this.status='';if(id==='settings')this.beginEdit();if(id==='journal')this.selectedDate=this.today}
