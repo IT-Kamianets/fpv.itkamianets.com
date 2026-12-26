@@ -20,6 +20,11 @@ jobs:
       - name: Test and build civilian web
         working-directory: aervyx-civil
         run: npm test
+      - uses: actions/upload-artifact@v4
+        with:
+          name: AERVYX-RC52-Civil-Web
+          path: aervyx-civil/dist/
+          if-no-files-found: error
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
@@ -27,6 +32,7 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.10.2'
+      - uses: android-actions/setup-android@v3
       - name: Install Android SDK components
         run: sdkmanager "platforms;android-35" "build-tools;35.0.0"
       - name: Build civilian Android app
@@ -42,9 +48,4 @@ jobs:
         with:
           name: AERVYX-RC52-Civil-APK
           path: aervyx-civil/android/app/build/outputs/apk/debug/app-debug.apk
-          if-no-files-found: error
-      - uses: actions/upload-artifact@v4
-        with:
-          name: AERVYX-RC52-Civil-Web
-          path: aervyx-civil/dist/
           if-no-files-found: error
