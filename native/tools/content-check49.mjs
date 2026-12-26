@@ -48,7 +48,7 @@ test('all question keys valid, questions and paragraphs nonduplicated',()=>{
 test('ready-to-use bundle contains the exact enrichment and application wiring',async()=>{
  const s=await read('web/main.js');
  const {transformSync}=await import('esbuild');
- const encoded=transformSync('var source='+JSON.stringify(REVIEW49),{minify:true,target:'es2022'}).code.trim().slice(11,-1);
+ const encoded=transformSync('var source='+JSON.stringify(REVIEW49),{charset:'utf8',minify:true,target:'es2022'}).code.trim().slice(11,-1);
  assert.ok(encoded.length>5000&&s.includes(encoded));
  assert.match(s,/\.push\(\.\.\.\w+,\.\.\.\w+,\.\.\.\w+\);\w+\.forEach/);
  assert.match(s,/(\w+)\.sections\.push\((\w+)\.section\),\1\.quiz\.push\(\2\.quiz\)/);

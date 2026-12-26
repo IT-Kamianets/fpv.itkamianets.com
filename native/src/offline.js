@@ -7,7 +7,7 @@ self.addEventListener('activate',event=>event.waitUntil((async()=>{
 })()));
 self.addEventListener('fetch',e=>{
  const u=new URL(e.request.url);
- if(u.origin!==location.origin||e.request.method!=='GET'||u.search||!files.includes(u.pathname.slice(1)||'index.html'))return;
+ if(u.origin!==location.origin||e.request.method!=='GET'||(u.search&&!(u.pathname==='/main.js'&&u.search==='?v=__JSVERSION__'))||!files.includes(u.pathname.slice(1)||'index.html'))return;
  e.respondWith((async()=>{
  const c=await caches.open(key),path=u.pathname==='/'?'/index.html':u.pathname;
  try{const resp=await fetch(e.request);if(resp.ok)await c.put(path,resp.clone());return resp}

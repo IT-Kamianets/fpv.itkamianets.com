@@ -42,7 +42,7 @@ test('isolated route header: no related navigation or workspace tab tray',async(
 test('bundle uses the exact revised template and direct-route state',async()=>{
  const js=await read('web/main.js'),html=await read('src/app.html');
  const {transformSync}=await import('esbuild');
- const encoded=transformSync('var source='+JSON.stringify(html),{minify:true,target:'es2022'}).code.trim().slice(11,-1);
+ const encoded=transformSync('var source='+JSON.stringify(html),{charset:'utf8',minify:true,target:'es2022'}).code.trim().slice(11,-1);
  assert.ok(encoded.length>10000 && js.includes('template:'+encoded));
  assert.match(js,/branch39\(e\)\{this\.nav39\(e\.action\)\}/);
  assert.match(js,/this\.focusedGame43=e\.slice\(1\)/);

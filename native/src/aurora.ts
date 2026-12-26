@@ -2,7 +2,7 @@
 import * as T from 'three';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 type V=[number,number,number];
-export function aurora(root:T.Group,groups:Map<string,any>,meshes:T.Mesh[]){
+export function aurora(root:T.Group,groups:Map<string,any>,meshes:T.Mesh[],compact=false){
  const obsidian=0x161b22,carbon=0x292e36,satin=0x454d59,alloy=0x8995a0,black=0x080b10,bronze=0xae541c,amber=0xff9221,led=0xffb441,ice=0xd2f0ff,blue=0x17435b;
  const rotors:T.Group[]=[],part=(id:string,delta:V)=>{
  const g=new T.Group();g.name=id;g.userData.part=id;root.add(g);groups.set(id,{g,p:new T.Vector3(),d:new T.Vector3(...delta)});return g};
@@ -74,6 +74,30 @@ export function aurora(root:T.Group,groups:Map<string,any>,meshes:T.Mesh[]){
  box(lens,black,[0,.489,1.065],[.72,.617,.47]);
  for(const [c,z,r,h,top] of [[carbon,1.32,.347,.14,.347],[amber,1.407,.347,.036,.344],[black,1.52,.331,.194,.345],[satin,1.644,.351,.055,.339],[obsidian,1.689,.29,.049,.275],[blue,1.718,.236,.033,.202],[0x080f25,1.747,.173,.03,.142]])ring(lens,c,[0,.5,z],r,h,top,32,[Math.PI/2,0,0]);
  ring(lens,ice,[-.09,.59,1.769],.034,.021,.03,10,[Math.PI/2,0,0]);
+ // Batch opaque colours within each independently moving, selectable group.
+ if(compact){
+  for(const [g,map] of buckets){
+   const opaque:T.BufferGeometry[]=[];
+   const emit=(parts:T.BufferGeometry[],color:number,glow:boolean)=>{
+    const geom=mergeGeometries(parts,false)!;
+    const mat=new T.MeshPhongMaterial({color,vertexColors:!glow,side:T.DoubleSide,
+     specular:0x393f49,shininess:38});
+    const m=new T.Mesh(geom,mat);
+    m.userData={part:g.userData.part,glow,color};g.add(m);meshes.push(m);
+   };
+   for(const [color,parts] of map){
+    if(color===led||color===ice){emit(parts,color,true);continue}
+    const tint=new T.Color(color);
+    for(const geo of parts){
+     const rgb=new Float32Array(geo.getAttribute('position').count*3);
+     for(let i=0;i<rgb.length;i+=3)tint.toArray(rgb,i);
+     geo.setAttribute('color',new T.BufferAttribute(rgb,3));opaque.push(geo);
+    }
+   }
+   if(opaque.length)emit(opaque,0xffffff,false);
+  }
+  return rotors;
+ }
  for(const [g,map] of buckets)for(const [color,geos] of map){
  const geom=mergeGeometries(geos,false)!;const glow=color===led||color===ice;
  const mat=new T.MeshStandardMaterial({color,metalness:glow?.05:.52,roughness:color===blue?.14:.36,side:T.DoubleSide});

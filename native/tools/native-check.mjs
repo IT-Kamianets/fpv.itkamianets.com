@@ -117,3 +117,38 @@ test('RC49 model has four independently animated rotors and renders offline',asy
  const a=draw();rotors.forEach(g=>g.rotation.y+=.6);const b=draw();
  assert.ok(a.reduce((n,x,i)=>n+(x!==b[i]),0)>500);
 });
+
+test('Mobile scene preserves geometry and selection while reducing draw calls',async()=>{
+ const {build}=await import("esbuild");
+ const out=await build({stdin:{contents:"import * as T from 'three';export {T};export {aurora} from './src/aurora';export {renderConfig,canRender} from './src/performance';",resolveDir:process.cwd()},bundle:true,format:'esm',write:false,minify:true,platform:'node'});
+ const {T,aurora,renderConfig,canRender}=await import('data:text/javascript;base64,'+Buffer.from(out.outputFiles[0].text).toString('base64'));
+ function scene(compact){
+  const root=new T.Group(),groups=new Map(),meshes=[];
+  const rotors=aurora(root,groups,meshes,compact);
+  assert.equal(rotors.length,4);
+  root.updateMatrixWorld(true);
+  const vertices={};
+  for(const m of meshes){
+   const key=m.userData.part;
+   vertices[key]=(vertices[key]||0)+m.geometry.attributes.position.count;
+   if(compact&&!m.userData.glow)assert.equal(m.geometry.attributes.color.count,m.geometry.attributes.position.count);
+  }
+  const hits=[];
+  for(let i=-4;i<=4;i++)for(let j=-4;j<=4;j++){
+   const ray=new T.Raycaster(new T.Vector3(i*.5,8,j*.5),new T.Vector3(0,-1,0));
+   hits.push(ray.intersectObjects(meshes)[0]?.object.userData.part);
+  }
+  return {vertices,hits,count:meshes.length};
+ }
+ const original=scene(false),mobile=scene(true);
+ console.log('3D meshes',original.count,mobile.count);
+ assert.deepEqual(original.vertices,mobile.vertices);
+ assert.deepEqual(original.hits,mobile.hits);
+ assert.ok(mobile.count<original.count/2);
+ for(const [mode,expected] of [['auto',60],['eco',30]]){
+  const cfg=renderConfig(mode,3,390,false);
+  let last=-999,n=0;
+  for(let i=0;i<60;i++)if(canRender(last,i*1000/60,cfg.fps,false,false,true)){n++;last=i*1000/60}
+  assert.equal(n,expected);
+ }
+});
